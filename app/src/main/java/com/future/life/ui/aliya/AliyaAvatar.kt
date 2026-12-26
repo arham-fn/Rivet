@@ -83,47 +83,61 @@ fun AliyaAvatar(
             else -> accent
         }
 
-        // Mechanical antenna
-        val antBase = Offset(w * 0.64f, h * 0.24f)
-        val antTip = Offset(w * 0.64f + antennaTilt, h * 0.08f)
-        drawLine(border, antBase, antTip, strokeWidth = w * 0.04f, cap = StrokeCap.Square)
+        // Dual industrial antenna mast
+        val antBase = Offset(w * 0.64f, h * 0.22f)
+        val antTip = Offset(w * 0.64f + antennaTilt, h * 0.06f)
+        drawLine(border, antBase, antTip, strokeWidth = w * 0.045f, cap = StrokeCap.Square)
         drawCircle(tipColor, radius = w * 0.055f, center = antTip)
+        drawLine(border, Offset(w * 0.36f, h * 0.22f), Offset(w * 0.36f, h * 0.14f), strokeWidth = w * 0.035f, cap = StrokeCap.Square)
 
-        // Asymmetric ear module
+        // Heavy side actuator pods (industrial robot ears)
         drawRoundRect(
             color = border,
-            topLeft = Offset(w * 0.04f, h * 0.36f),
-            size = Size(w * 0.09f, h * 0.28f),
-            cornerRadius = CornerRadius(w * 0.03f)
+            topLeft = Offset(w * 0.03f, h * 0.34f),
+            size = Size(w * 0.10f, h * 0.34f),
+            cornerRadius = CornerRadius(w * 0.02f)
         )
         drawRoundRect(
-            color = accent.copy(alpha = 0.7f),
-            topLeft = Offset(w * 0.87f, h * 0.40f),
-            size = Size(w * 0.09f, h * 0.22f),
-            cornerRadius = CornerRadius(w * 0.03f)
+            color = border,
+            topLeft = Offset(w * 0.87f, h * 0.34f),
+            size = Size(w * 0.10f, h * 0.34f),
+            cornerRadius = CornerRadius(w * 0.02f)
+        )
+        drawRoundRect(
+            color = accent.copy(alpha = 0.75f),
+            topLeft = Offset(w * 0.89f, h * 0.42f),
+            size = Size(w * 0.06f, h * 0.18f),
+            cornerRadius = CornerRadius(w * 0.01f)
         )
 
-        // Graphite casing head (chamfered/precision rect)
+        // Brushed-metal robotic head chassis (crisp angular industrial corners)
         drawRoundRect(
             color = casing,
             topLeft = Offset(w * 0.12f, h * 0.22f),
             size = Size(w * 0.76f, h * 0.66f),
-            cornerRadius = CornerRadius(w * 0.16f)
+            cornerRadius = CornerRadius(w * 0.08f)
         )
         drawRoundRect(
             color = border,
             topLeft = Offset(w * 0.12f, h * 0.22f),
             size = Size(w * 0.76f, h * 0.66f),
-            cornerRadius = CornerRadius(w * 0.16f),
-            style = Stroke(width = w * 0.035f)
+            cornerRadius = CornerRadius(w * 0.08f),
+            style = Stroke(width = w * 0.04f)
         )
 
-        // Dark face visor display
+        // Subtle chassis corner rivets
+        val rivetR = w * 0.018f
+        drawCircle(border, rivetR, Offset(w * 0.18f, h * 0.28f))
+        drawCircle(border, rivetR, Offset(w * 0.82f, h * 0.28f))
+        drawCircle(border, rivetR, Offset(w * 0.18f, h * 0.82f))
+        drawCircle(border, rivetR, Offset(w * 0.82f, h * 0.82f))
+
+        // Recessed dark optic visor display
         drawRoundRect(
             color = visor,
-            topLeft = Offset(w * 0.20f, h * 0.32f),
-            size = Size(w * 0.60f, h * 0.46f),
-            cornerRadius = CornerRadius(w * 0.10f)
+            topLeft = Offset(w * 0.19f, h * 0.33f),
+            size = Size(w * 0.62f, h * 0.44f),
+            cornerRadius = CornerRadius(w * 0.05f)
         )
 
         // Expressive LED eyes + mouth
