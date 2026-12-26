@@ -1,54 +1,27 @@
-<p align="center">
-  <img src="assets/brand/rivet_aliya_launcher_icon_512.png" width="120" alt="RIVET Launcher Icon" />
-</p>
+# RIVET
 
-<h1 align="center">RIVET</h1>
+Offline-first personal operating system for Android (Jetpack Compose).
 
-<p align="center">
-  <strong>Offline-first industrial personal operating system for Android (Jetpack Compose).</strong><br/>
-  Build consistency. Understand your patterns. Keep moving forward.
-</p>
-
-<p align="center">
-  <img src="assets/brand/rivet_splash_animation_preview.gif" width="260" alt="RIVET Splash Preview" />
-</p>
-
----
+> Build consistency. Understand your patterns. Keep moving forward.
 
 ## About
 
-**RIVET** combines tasks, daily planning, calendar scheduling, habits, goals, routines, focus sessions, life tracking, analytics, and an optional AI robot companion (**Aliya**) inside a precision-instrument, dark graphite interface.
+**RIVET** combines tasks, daily planning, calendar scheduling, habits, goals, routines, focus sessions, life tracking, analytics, and an optional AI robot companion (**Aliya**) inside a dark graphite, precision-instrument interface.
 
-- **Offline-first & private:** Your data stays on your device in Room + DataStore.
-- **No hardcoded keys:** Optional Gemini AI integration uses your own API key configured inside the app.
-- **Built with:** Kotlin, Jetpack Compose (BOM 2024.12.01), Material 3, Navigation Compose, Room, DataStore.
+- **Offline-first & private:** All data is stored locally on your device using Room and DataStore.
+- **No hardcoded keys:** Optional Gemini AI uses your own API key configured inside the app.
+- **Stack:** Kotlin · Jetpack Compose (BOM 2024.12.01) · Material 3 · Navigation Compose · Room · DataStore.
 
-## Core Architecture
+## Features
 
-### 6 Permanent Bottom Navigation Destinations
-1. **Home** — Daily command center with Bento readiness deck, `02 Tasks`, `03 Telemetry` donut & 7-day execution chart, and pull-to-refresh.
-2. **Tasks** — Full task manager with priorities, search, filters, subtasks, bulk multi-select (`Complete` / `Tomorrow` / `Archive`), and 6s Undo.
-3. **Planner** — Daily planning and time-block allocation.
-4. **Calendar** — Month, Week, Day, and Upcoming chronological views.
-5. **Habits** — Daily protocols with inline `+1`/`+5` logging and hero completion burst.
-6. **Life** — Goals, routines, focus timer, trackers, notes, and analytics.
-
-### Aliya (Robot Companion)
-- **Industrial robotic design** with brushed-metal casing, dual actuator pods, corner rivets, recessed dark optic visor, and cyan LED expressions.
-- **24 distinguishable facial expressions** communicated through her face (no written mood labels).
-- **Optional Gemini AI** (`gemini-3.5-flash-lite` configurable) via **Settings → Aliya AI (Gemini)**, reading live RIVET task/habit context with full offline fallback.
-
-### Theme Presets (Graphite Cyan Default)
-`Graphite Cyan` · `Midnight Lime` · `Arctic Steel` · `Ember Workshop` · `Monochrome` · `Warm Paper`
-
-## Brand Assets
-
-All brand assets are included under [`assets/brand/`](assets/brand/):
-- `rivet_aliya_launcher_icon_1024.png`
-- `rivet_aliya_launcher_icon_512.png`
-- `rivet_splash_animation_preview.gif`
-- `rivet_splash_reference_1080x1920.png`
-- `RIVET_BRAND_ASSETS_README.txt`
+- **6 permanent bottom navigation destinations:** `Home`, `Tasks`, `Planner`, `Calendar`, `Habits`, `Life` (swipeable via `HorizontalPager` with animated cyan indicator).
+- **Home command center:** Bento readiness deck, live `02 Tasks` with 1-tap completion & swipe-to-snooze, `03 Telemetry` donut & 7-day execution chart, and pull-to-refresh.
+- **Tasks:** Priorities, search, filters, subtasks, bulk multi-select (`Complete` / `Tomorrow` / `Archive`), and 6s Undo.
+- **Planner & Calendar:** Separate daily planning and chronological views sharing the same underlying data.
+- **Habits:** Daily protocols with inline `+1`/`+5` logging and completion animations.
+- **Life:** Goals, routines, focus timer, trackers, notes, and insights.
+- **Aliya:** Industrial robotic companion with 24 distinguishable LED visor expressions and optional Gemini AI (`gemini-3.5-flash-lite` configurable).
+- **Theme presets:** `Graphite Cyan` (default), `Midnight Lime`, `Arctic Steel`, `Ember Workshop`, `Monochrome`, `Warm Paper`.
 
 ## Build & Install
 
@@ -56,11 +29,11 @@ All brand assets are included under [`assets/brand/`](assets/brand/):
 # Build R8-optimized Release APK
 gradle assembleRelease -x lintVitalRelease --offline
 
-# Install on connected Android device
+# Install via USB debugging
 adb install -r app\build\outputs\apk\release\app-release.apk
 adb shell am start -n com.future.life/com.future.life.MainActivity
 ```
 
 ## License
 
-Local personal project. Fonts under `app/src/main/assets/licenses/`.
+Personal project. Bundled fonts under `app/src/main/assets/licenses/`.
