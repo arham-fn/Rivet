@@ -1,0 +1,11 @@
+HSPLcom/future/life/MainActivity;->onCreate(Landroid/os/Bundle;)V
+HSPLcom/future/life/FutureApp;->onCreate()V
+HSPLcom/future/life/ui/AppRootKt;->FutureRoot(Lcom/future/life/ui/FutureViewModel;)V
+HSPLcom/future/life/ui/AppRootKt;->FutureAppContent(Lcom/future/life/ui/FutureViewModel;)V
+HSPLcom/future/life/ui/home/HomeScreenKt;->HomeScreen(Lcom/future/life/ui/FutureViewModel;Lkotlin/jvm/functions/Function1;)V
+HSPLcom/future/life/ui/planner/TasksScreenKt;->TasksScreen(Lcom/future/life/ui/FutureViewModel;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;)V
+HSPLcom/future/life/ui/habits/HabitsScreenKt;->HabitsScreen(Lcom/future/life/ui/FutureViewModel;Lkotlin/jvm/functions/Function1;)V
+HSPLcom/future/life/ui/components/ComponentsKt;->FutureCheckbox(ZLkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;ZZJFLandroidx/compose/runtime/Composer;II)V
+HSPLcom/future/life/ui/components/ComponentsKt;->FutureCard(Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function0;JLandroidx/compose/foundation/layout/PaddingValues;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
+HSPLcom/future/life/ui/components/MotionModifiersKt;->springPressScale(Landroidx/compose/ui/Modifier;Landroidx/compose/foundation/interaction/InteractionSource;ZF)Landroidx/compose/ui/Modifier;
+HSPLcom/future/life/ui/theme/ThemeKt;->FutureTheme(Lcom/future/life/data/prefs/UserPreferences;ZLkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V

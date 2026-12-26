@@ -1,0 +1,9 @@
+<resources>
+    <string name="app_name">RIVET</string>
+    <string name="shortcut_add_task_short">Add task</string>
+    <string name="shortcut_add_task_long">Add a new task</string>
+    <string name="shortcut_focus_short">Focus</string>
+    <string name="shortcut_focus_long">Start focus session</string>
+    <string name="shortcut_search_short">Search</string>
+    <string name="shortcut_search_long">Search tasks &amp; notes</string>
+</resources>

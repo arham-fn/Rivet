@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Hex mascot shell -->
+    <path
+        android:fillColor="#0D121B"
+        android:strokeColor="#F8FBFD"
+        android:strokeWidth="3.5"
+        android:strokeLineJoin="miter"
+        android:pathData="M54,23L80,38L80,70L54,85L28,70L28,38Z" />
+    <!-- Neon cyan corner notch -->
+    <path
+        android:fillColor="#00F0FF"
+        android:pathData="M54,23L80,38L66,47L49,38Z" />
+    <!-- Magenta accent pin -->
+    <path
+        android:fillColor="#FF2E88"
+        android:pathData="M34,63L42,63L42,67L34,67Z" />
+    <!-- Eyes -->
+    <path
+        android:fillColor="#00F0FF"
+        android:pathData="M41,51m-3.2,0a3.2,3.2 0,1 1,6.4 0a3.2,3.2 0,1 1,-6.4 0" />
+    <path
+        android:fillColor="#00F0FF"
+        android:pathData="M67,51m-3.2,0a3.2,3.2 0,1 1,6.4 0a3.2,3.2 0,1 1,-6.4 0" />
+    <!-- Tactile visor mouth -->
+    <path
+        android:strokeColor="#F8FBFD"
+        android:strokeWidth="3"
+        android:strokeLineCap="square"
+        android:pathData="M46,66L62,62" />
+</vector>
