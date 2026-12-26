@@ -57,11 +57,16 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.future.life.BuildConfig
 import com.future.life.data.prefs.ThemeMode
 import com.future.life.data.prefs.UserPreferences
+import com.future.life.domain.AliyaEmotion
+import com.future.life.domain.AliyaFace
+import com.future.life.domain.AliyaPersonality
 import com.future.life.domain.DateUtils
 import com.future.life.domain.Presets
 import com.future.life.ui.FutureViewModel
 import com.future.life.ui.Routes
+import com.future.life.ui.aliya.AliyaAvatar
 import com.future.life.ui.components.ChipRow
+import com.future.life.ui.components.FeedbackEngine
 import com.future.life.ui.components.FutureCard
 import com.future.life.ui.components.FutureTextField
 import com.future.life.ui.components.FutureTopBar
@@ -268,6 +273,19 @@ fun SettingsScreen(vm: FutureViewModel, onBack: () -> Unit, onNavigate: (String)
                     }
                     Switch(checked = p.soundsEnabled, onCheckedChange = { vm.setSoundsEnabled(it) })
                 }
+                Spacer(Modifier.height(10.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    SecondaryButton(
+                        text = "Test haptic",
+                        onClick = { FeedbackEngine.vibrate(context, FeedbackEngine.Cue.COMPLETE) },
+                        modifier = Modifier.weight(1f)
+                    )
+                    SecondaryButton(
+                        text = "Test sound",
+                        onClick = { FeedbackEngine.tone(FeedbackEngine.Cue.COMPLETE) },
+                        modifier = Modifier.weight(1f)
+                    )
+                }
                 Spacer(Modifier.height(6.dp))
                 TextButton(onClick = { vm.resetComfortDefaults() }) {
                     Text("Reset comfort to defaults")
@@ -278,14 +296,83 @@ fun SettingsScreen(vm: FutureViewModel, onBack: () -> Unit, onNavigate: (String)
         item(key = "aliya_ai") {
             var apiKeyDraft by remember(p.geminiApiKey) { mutableStateOf(p.geminiApiKey) }
             var modelDraft by remember(p.geminiModel) { mutableStateOf(p.geminiModel) }
+            var aliyaNameDraft by remember(p.aliyaName) { mutableStateOf(p.aliyaName) }
+            val currentFace = runCatching { AliyaFace.valueOf(p.aliyaFace) }.getOrDefault(AliyaFace.ORIGINAL)
+            val currentPersonality = runCatching { AliyaPersonality.valueOf(p.aliyaPersonality) }.getOrDefault(AliyaPersonality.TSUNDERE)
+            val currentMood = runCatching { AliyaEmotion.valueOf(p.aliyaMood) }.getOrDefault(AliyaEmotion.NEUTRAL)
+
             FutureCard {
-                Text("Aliya AI (Gemini)", style = MaterialTheme.typography.titleMedium)
+                Text("Aliya Companion", style = MaterialTheme.typography.titleMedium)
                 Text(
-                    "Optional cloud brain for Aliya. Your key stays only on this device and is never embedded in the app.",
+                    "Customize her name, android face skin, personality preset, and proactive messages.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Spacer(Modifier.height(10.dp))
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FutureTextField(
+                        value = aliyaNameDraft,
+                        onValueChange = { aliyaNameDraft = it },
+                        label = "Character name",
+                        placeholder = "Aliya",
+                        modifier = Modifier.weight(1f)
+                    )
+                    SecondaryButton(
+                        text = "Save",
+                        onClick = { vm.setAliyaName(aliyaNameDraft) }
+                    )
+                }
+                Spacer(Modifier.height(12.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    AliyaAvatar(
+                        emotion = currentMood,
+                        size = 86.dp,
+                        animateIdle = true
+                    )
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            "Live companion preview",
+                            style = MaterialTheme.typography.titleSmall
+                        )
+                        Text(
+                            "Her expression reacts automatically to your chats, tasks, and habits.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+                Spacer(Modifier.height(12.dp))
+                Text("Personality (${currentPersonality.label})", style = MaterialTheme.typography.titleSmall)
+                Text(
+                    "\"${currentPersonality.sampleLine}\"",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(Modifier.height(8.dp))
+                ChipRow {
+                    AliyaPersonality.entries.forEach { preset ->
+                        PillChip(
+                            text = preset.label,
+                            selected = preset == currentPersonality,
+                            onClick = { vm.setAliyaPersonality(preset.name) }
+                        )
+                    }
+                }
+                Spacer(Modifier.height(10.dp))
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Proactive chat bubbles", style = MaterialTheme.typography.titleSmall)
+                        Text("Show contextual bubbles beside her on Home", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    Switch(checked = p.aliyaProactiveEnabled, onCheckedChange = { vm.setAliyaProactiveEnabled(it) })
+                }
+                Spacer(Modifier.height(14.dp))
+                Text("Gemini AI Connection", style = MaterialTheme.typography.titleSmall)
+                Spacer(Modifier.height(6.dp))
                 FutureTextField(
                     value = apiKeyDraft,
                     onValueChange = { apiKeyDraft = it },

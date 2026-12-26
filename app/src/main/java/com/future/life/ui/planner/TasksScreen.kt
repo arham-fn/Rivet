@@ -46,7 +46,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import com.future.life.ui.components.SwipeActionRow
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -207,29 +209,69 @@ fun TasksScreen(vm: FutureViewModel, onNavigate: (String) -> Unit, onBack: (() -
         } else {
             items(filtered, key = { "task_${it.id}" }) { task ->
                 val isSelected = task.id in selectedIds
-                TaskListCard(
-                    task = task,
-                    subtasks = subtasksByTask[task.id].orEmpty(),
-                    now = now,
-                    today = today,
-                    selected = isSelected,
-                    modifier = Modifier
-                        .animateItem(placementSpec = FutureMotion.settle())
-                        .futureSharedElement("task_${task.id}"),
-                    onToggle = { vm.toggleTask(task) },
-                    onOpen = {
-                        if (multiSelect) {
-                            selectedIds = if (isSelected) selectedIds - task.id else selectedIds + task.id
-                        } else {
-                            onNavigate(Routes.task(task.id))
+                SwipeActionRow(
+                    onSwipeRight = if (!task.archived && !multiSelect) {
+                        { vm.toggleTask(task) }
+                    } else null,
+                    swipeRightLabel = "Complete ${task.title}",
+                    onSwipeLeft = if (!task.archived && !multiSelect) {
+                        {
+                            val tomorrow9am = java.time.LocalDateTime.of(today.plusDays(1), java.time.LocalTime.of(9, 0))
+                                .atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
+                            vm.snoozeTask(task, tomorrow9am, newDueHasTime = false, label = "Moved to tomorrow")
                         }
-                    },
-                    onLongPress = {
-                        if (hapticsEnabled) haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                        selectedIds = if (isSelected) selectedIds - task.id else selectedIds + task.id
-                    },
-                    onRestore = { vm.setTaskArchived(task, false) }
-                )
+                    } else null,
+                    modifier = Modifier.animateItem(placementSpec = FutureMotion.settle()),
+                    background = { offsetPx, committed ->
+                        val isRight = offsetPx > 0f
+                        val bg = if (isRight) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.secondaryContainer
+                        val fg = if (isRight) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSecondaryContainer
+                        Row(
+                            modifier = Modifier
+                                .matchParentSize()
+                                .clip(RoundedCornerShape(FutureRadii.card))
+                                .background(if (committed) bg else bg.copy(alpha = 0.55f))
+                                .padding(horizontal = 16.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = if (isRight) Arrangement.Start else Arrangement.End
+                        ) {
+                            Icon(
+                                if (isRight) Icons.Rounded.Check else Icons.Rounded.Schedule,
+                                contentDescription = null,
+                                tint = fg,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Spacer(Modifier.width(6.dp))
+                            Text(
+                                if (isRight) "Done" else "Tomorrow",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = fg
+                            )
+                        }
+                    }
+                ) {
+                    TaskListCard(
+                        task = task,
+                        subtasks = subtasksByTask[task.id].orEmpty(),
+                        now = now,
+                        today = today,
+                        selected = isSelected,
+                        modifier = Modifier.futureSharedElement("task_${task.id}"),
+                        onToggle = { vm.toggleTask(task) },
+                        onOpen = {
+                            if (multiSelect) {
+                                selectedIds = if (isSelected) selectedIds - task.id else selectedIds + task.id
+                            } else {
+                                onNavigate(Routes.task(task.id))
+                            }
+                        },
+                        onLongPress = {
+                            if (hapticsEnabled) haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                            selectedIds = if (isSelected) selectedIds - task.id else selectedIds + task.id
+                        },
+                        onRestore = { vm.setTaskArchived(task, false) }
+                    )
+                }
             }
         }
     }

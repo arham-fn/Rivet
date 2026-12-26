@@ -52,6 +52,8 @@ fun AliyaChatSheet(
     apiKey: String,
     model: String,
     contextSummary: String,
+    initialEmotion: AliyaEmotion = AliyaEmotion.NEUTRAL,
+    onMoodChange: (AliyaEmotion) -> Unit = {},
     onDismiss: () -> Unit
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -63,15 +65,29 @@ fun AliyaChatSheet(
     }
     var input by remember { mutableStateOf("") }
     var loading by remember { mutableStateOf(false) }
-    var emotion by remember { mutableStateOf(AliyaEmotion.NEUTRAL) }
+    var emotion by remember { mutableStateOf(initialEmotion) }
+
+    fun setMood(m: AliyaEmotion) {
+        emotion = m
+        onMoodChange(m)
+    }
 
     fun send() {
         val text = input.trim()
         if (text.isEmpty() || loading) return
+        val lower = text.lowercase()
+        val quickReaction = when {
+            lower.contains("you do care") -> AliyaEmotion.EMBARRASSED
+            lower.contains("thank") -> AliyaEmotion.FLUSTERED
+            lower.contains("shut up") -> AliyaEmotion.POUTING
+            lower.contains("sorry") -> AliyaEmotion.GENTLE
+            lower.contains("help") || lower.contains("plan") -> AliyaEmotion.FOCUSED
+            else -> AliyaEmotion.CURIOUS
+        }
         input = ""
         messages.add(AliyaMessage(fromUser = true, text = text))
         loading = true
-        emotion = AliyaEmotion.FOCUSED
+        setMood(quickReaction)
         scope.launch {
             val result = GeminiService.generateReply(
                 apiKey = apiKey,
@@ -84,11 +100,14 @@ fun AliyaChatSheet(
             when (result) {
                 is AliyaResult.Success -> {
                     messages.add(AliyaMessage(fromUser = false, text = result.text))
-                    emotion = AliyaEmotion.SMUG
+                    val replyMood = if (quickReaction == AliyaEmotion.FLUSTERED || quickReaction == AliyaEmotion.EMBARRASSED) {
+                        quickReaction
+                    } else AliyaEmotion.SMUG
+                    setMood(replyMood)
                 }
                 is AliyaResult.Failure -> {
                     messages.add(AliyaMessage(fromUser = false, text = result.reason, isError = true))
-                    emotion = AliyaEmotion.ANNOYED
+                    setMood(AliyaEmotion.ANNOYED)
                 }
             }
         }

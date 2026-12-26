@@ -117,6 +117,102 @@ val FuturePalettes: List<FuturePalette> = listOf(
         darkSurface = Color(0xFF1A1916)
     ),
     FuturePalette(
+        id = "electric_violet",
+        name = "Electric Violet",
+        tagline = "Deep obsidian, vivid violet, cool cyan",
+        primary = Color(0xFF8B6BFF),
+        secondary = Color(0xFF12D9E8),
+        tertiary = Color(0xFFB5DF69),
+        lightBackground = Color(0xFFF2F0F7),
+        lightSurface = Color(0xFFFFFFFF),
+        darkBackground = Color(0xFF0A0912),
+        darkSurface = Color(0xFF141222)
+    ),
+    FuturePalette(
+        id = "signal_red",
+        name = "Signal Red",
+        tagline = "Tactical carbon, signal crimson, steel",
+        primary = Color(0xFFE56C72),
+        secondary = Color(0xFF97A5AF),
+        tertiary = Color(0xFFE5AD55),
+        lightBackground = Color(0xFFF6F1F1),
+        lightSurface = Color(0xFFFFFFFF),
+        darkBackground = Color(0xFF0E0A0B),
+        darkSurface = Color(0xFF1A1315)
+    ),
+    FuturePalette(
+        id = "deep_teal",
+        name = "Deep Teal",
+        tagline = "Abyss slate, deep teal, warm sand",
+        primary = Color(0xFF14A8B8),
+        secondary = Color(0xFFE5AD55),
+        tertiary = Color(0xFFB5DF69),
+        lightBackground = Color(0xFFEDF4F5),
+        lightSurface = Color(0xFFFFFFFF),
+        darkBackground = Color(0xFF071012),
+        darkSurface = Color(0xFF101C20)
+    ),
+    FuturePalette(
+        id = "solar_gold",
+        name = "Solar Gold",
+        tagline = "Dark slate, solar gold, muted cyan",
+        primary = Color(0xFFE5B54B),
+        secondary = Color(0xFF12D9E8),
+        tertiary = Color(0xFFE56C72),
+        lightBackground = Color(0xFFF6F3EB),
+        lightSurface = Color(0xFFFFFFFF),
+        darkBackground = Color(0xFF0D0B07),
+        darkSurface = Color(0xFF18150F)
+    ),
+    FuturePalette(
+        id = "rose_quartz",
+        name = "Rose Quartz",
+        tagline = "Soft graphite, rose accent, cool slate",
+        primary = Color(0xFFE07A9F),
+        secondary = Color(0xFF97A5AF),
+        tertiary = Color(0xFF12D9E8),
+        lightBackground = Color(0xFFF6F1F3),
+        lightSurface = Color(0xFFFFFFFF),
+        darkBackground = Color(0xFF0F0A0D),
+        darkSurface = Color(0xFF1A1317)
+    ),
+    FuturePalette(
+        id = "cobalt_blue",
+        name = "Cobalt Blue",
+        tagline = "Cool night, cobalt signal, ice grey",
+        primary = Color(0xFF3E7BFA),
+        secondary = Color(0xFF12D9E8),
+        tertiary = Color(0xFFB5DF69),
+        lightBackground = Color(0xFFEFF3F8),
+        lightSurface = Color(0xFFFFFFFF),
+        darkBackground = Color(0xFF080B12),
+        darkSurface = Color(0xFF121824)
+    ),
+    FuturePalette(
+        id = "copper_alloy",
+        name = "Copper Alloy",
+        tagline = "Industrial iron, brushed copper, bone",
+        primary = Color(0xFFD68A59),
+        secondary = Color(0xFF97A5AF),
+        tertiary = Color(0xFF14A8B8),
+        lightBackground = Color(0xFFF5F1EC),
+        lightSurface = Color(0xFFFFFFFF),
+        darkBackground = Color(0xFF0E0B09),
+        darkSurface = Color(0xFF191411)
+    ),
+    FuturePalette(
+        id = "glacier_mint",
+        name = "Glacier Mint",
+        tagline = "Crisp arctic light, mint accent, steel",
+        primary = Color(0xFF34C7A9),
+        secondary = Color(0xFF12D9E8),
+        tertiary = Color(0xFF97A5AF),
+        lightBackground = Color(0xFFEEF5F3),
+        lightSurface = Color(0xFFFFFFFF),
+        darkBackground = Color(0xFF080F0E),
+        darkSurface = Color(0xFF111C1A)
+    ),
+    FuturePalette(
         id = "neon_void",
         name = "Neon Void",
         tagline = "Obsidian void, electric cyan, hot magenta",
@@ -354,23 +450,23 @@ fun buildColorScheme(prefs: UserPreferences, systemDark: Boolean): Pair<ColorSch
     val secondary = accentRole(palette.secondary, background, surface, canvasDark)
     val tertiary = accentRole(palette.tertiary, background, surface, canvasDark)
 
-    val onBackground = contrastOn(background)
-    val onSurface = contrastOn(surface)
+    val onBackground = if (canvasDark) contrastOn(background) else Color(0xFF17232C)
+    val onSurface = if (surfaceDark) contrastOn(surface) else Color(0xFF17232C)
     val onPrimary = contrastOn(primary)
     val onSecondary = contrastOn(secondary)
     val onTertiary = contrastOn(tertiary)
 
-    val primaryContainer = mix(surface, primary, if (surfaceDark) 0.17f else 0.12f)
+    val primaryContainer = if (surfaceDark) mix(surface, primary, 0.17f) else mix(Color(0xFFD9F3F5), primary, 0.12f)
     val secondaryContainer = mix(surface, secondary, if (surfaceDark) 0.17f else 0.12f)
     val tertiaryContainer = mix(surface, tertiary, if (surfaceDark) 0.17f else 0.12f)
     val onPrimaryContainer = ensureContrast(primary, primaryContainer, 4.5f, surfaceDark)
     val onSecondaryContainer = ensureContrast(secondary, secondaryContainer, 4.5f, surfaceDark)
     val onTertiaryContainer = ensureContrast(tertiary, tertiaryContainer, 4.5f, surfaceDark)
 
-    val surfaceVariant = mix(surface, onSurface, if (surfaceDark) 0.07f else 0.05f)
-    val onSurfaceVariant = mutedText(onSurface, surface, background, surfaceDark, canvasDark)
-    val outline = ensureContrast(mix(onSurface, surface, 0.52f), surface, 3.0f, surfaceDark)
-    val outlineVariant = mix(onSurface, surface, if (surfaceDark) 0.76f else 0.80f)
+    val surfaceVariant = if (surfaceDark) mix(surface, onSurface, 0.07f) else Color(0xFFE8EDF1)
+    val onSurfaceVariant = if (surfaceDark) mutedText(onSurface, surface, background, true, canvasDark) else Color(0xFF526574)
+    val outline = if (surfaceDark) ensureContrast(mix(onSurface, surface, 0.52f), surface, 3.0f, true) else Color(0xFF647786)
+    val outlineVariant = if (surfaceDark) mix(onSurface, surface, 0.76f) else Color(0xFFD4DDE4)
 
     val errorSeed = if (canvasDark) Color(0xFFF28B82) else Color(0xFFB3261E)
     val error = ensureContrast(errorSeed, background, 4.5f, canvasDark)

@@ -77,6 +77,13 @@ class FutureViewModel(application: Application) : AndroidViewModel(application) 
     private val _pendingRoute = MutableStateFlow<String?>(null)
     val pendingRoute: StateFlow<String?> = _pendingRoute.asStateFlow()
 
+    var bootAnimationShown: Boolean = false
+        private set
+
+    fun markBootAnimationShown() {
+        bootAnimationShown = true
+    }
+
     fun showMessage(text: String) {
         _messages.tryEmit(text)
     }
@@ -129,6 +136,11 @@ class FutureViewModel(application: Application) : AndroidViewModel(application) 
     fun setGeminiConfig(apiKey: String, model: String) = launchAction(successMessage = "Aliya AI settings saved") {
         prefsRepo.setGeminiConfig(apiKey, model)
     }
+    fun setAliyaName(name: String) = launchAction { prefsRepo.setAliyaName(name) }
+    fun setAliyaFace(face: String) = launchAction { prefsRepo.setAliyaFace(face) }
+    fun setAliyaPersonality(personality: String) = launchAction { prefsRepo.setAliyaPersonality(personality) }
+    fun setAliyaMood(mood: String) = launchAction { prefsRepo.setAliyaMood(mood) }
+    fun setAliyaProactiveEnabled(enabled: Boolean) = launchAction { prefsRepo.setAliyaProactiveEnabled(enabled) }
     fun setCalmMode(calm: Boolean) = launchAction { prefsRepo.setCalmMode(calm) }
     fun setOneHandedMode(oneHanded: Boolean) = launchAction { prefsRepo.setOneHandedMode(oneHanded) }
     fun setHapticsEnabled(enabled: Boolean) = launchAction { prefsRepo.setHapticsEnabled(enabled) }

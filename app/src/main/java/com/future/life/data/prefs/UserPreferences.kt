@@ -31,6 +31,11 @@ data class UserPreferences(
     val compactMode: Boolean = false,
     val geminiApiKey: String = "",
     val geminiModel: String = "gemini-3.5-flash-lite",
+    val aliyaName: String = "Aliya",
+    val aliyaFace: String = "ORIGINAL",
+    val aliyaPersonality: String = "TSUNDERE",
+    val aliyaMood: String = "NEUTRAL",
+    val aliyaProactiveEnabled: Boolean = true,
     val calmMode: Boolean = false,
     val oneHandedMode: Boolean = false,
     val hapticsEnabled: Boolean = true,
@@ -69,6 +74,11 @@ class UserPreferencesRepository(private val context: Context) {
         val compact = booleanPreferencesKey("compact_mode")
         val geminiApiKey = stringPreferencesKey("gemini_api_key")
         val geminiModel = stringPreferencesKey("gemini_model")
+        val aliyaName = stringPreferencesKey("aliya_name")
+        val aliyaFace = stringPreferencesKey("aliya_face")
+        val aliyaPersonality = stringPreferencesKey("aliya_personality")
+        val aliyaMood = stringPreferencesKey("aliya_mood")
+        val aliyaProactive = booleanPreferencesKey("aliya_proactive_enabled")
         val calm = booleanPreferencesKey("calm_mode")
         val oneHanded = booleanPreferencesKey("one_handed_mode")
         val haptics = booleanPreferencesKey("haptics_enabled")
@@ -109,6 +119,11 @@ class UserPreferencesRepository(private val context: Context) {
             compactMode = this[Keys.compact] ?: false,
             geminiApiKey = this[Keys.geminiApiKey] ?: "",
             geminiModel = this[Keys.geminiModel] ?: "gemini-3.5-flash-lite",
+            aliyaName = this[Keys.aliyaName] ?: "Aliya",
+            aliyaFace = this[Keys.aliyaFace] ?: "ORIGINAL",
+            aliyaPersonality = this[Keys.aliyaPersonality] ?: "TSUNDERE",
+            aliyaMood = this[Keys.aliyaMood] ?: "NEUTRAL",
+            aliyaProactiveEnabled = this[Keys.aliyaProactive] ?: true,
             calmMode = this[Keys.calm] ?: false,
             oneHandedMode = this[Keys.oneHanded] ?: false,
             hapticsEnabled = this[Keys.haptics] ?: true,
@@ -167,6 +182,13 @@ class UserPreferencesRepository(private val context: Context) {
         it[Keys.geminiApiKey] = apiKey.trim()
         it[Keys.geminiModel] = model.trim().ifEmpty { "gemini-3.5-flash-lite" }
     }
+    suspend fun setAliyaName(name: String) = edit {
+        it[Keys.aliyaName] = name.trim().ifEmpty { "Aliya" }
+    }
+    suspend fun setAliyaFace(face: String) = edit { it[Keys.aliyaFace] = face }
+    suspend fun setAliyaPersonality(personality: String) = edit { it[Keys.aliyaPersonality] = personality }
+    suspend fun setAliyaMood(mood: String) = edit { it[Keys.aliyaMood] = mood }
+    suspend fun setAliyaProactiveEnabled(enabled: Boolean) = edit { it[Keys.aliyaProactive] = enabled }
     suspend fun setCalmMode(calm: Boolean) = edit { it[Keys.calm] = calm }
     suspend fun setOneHandedMode(oneHanded: Boolean) = edit { it[Keys.oneHanded] = oneHanded }
     suspend fun setHapticsEnabled(enabled: Boolean) = edit { it[Keys.haptics] = enabled }

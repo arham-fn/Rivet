@@ -76,7 +76,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.future.life.data.db.TaskEntity
+import com.future.life.domain.AliyaDialogue
 import com.future.life.domain.AliyaEmotion
+import com.future.life.domain.AliyaFace
+import com.future.life.domain.AliyaPersonality
 import com.future.life.domain.ConsistencySnapshot
 import com.future.life.domain.DashboardEvent
 import com.future.life.domain.DashboardInsight
@@ -172,10 +175,21 @@ fun HomeScreen(vm: FutureViewModel, onNavigate: (String) -> Unit) {
     val scope = rememberCoroutineScope()
     var refreshing by remember { mutableStateOf(false) }
     var aliyaOpen by remember { mutableStateOf(false) }
+    var bubbleDismissed by rememberSaveable { mutableStateOf(false) }
+
+    val aliyaName = prefs?.aliyaName ?: "Aliya"
+    val aliyaFace = runCatching { AliyaFace.valueOf(prefs?.aliyaFace ?: "ORIGINAL") }.getOrDefault(AliyaFace.ORIGINAL)
+    val aliyaPersonality = runCatching { AliyaPersonality.valueOf(prefs?.aliyaPersonality ?: "TSUNDERE") }.getOrDefault(AliyaPersonality.TSUNDERE)
+    val aliyaMood = runCatching { AliyaEmotion.valueOf(prefs?.aliyaMood ?: "NEUTRAL") }.getOrDefault(AliyaEmotion.NEUTRAL)
+    val overdueCount = openTasks.count { it.dueAt?.toLocalDate(zone)?.isBefore(today) == true }
+    val proactiveText = remember(aliyaPersonality, overdueCount) {
+        AliyaDialogue.proactiveLine(aliyaPersonality, overdueCount, LocalTime.now().hour)
+    }
 
     if (aliyaOpen) {
-        val overdueCount = openTasks.count { it.dueAt?.toLocalDate(zone)?.isBefore(today) == true }
         val contextSummary = buildString {
+            appendLine("Companion name: $aliyaName")
+            appendLine("Personality: ${aliyaPersonality.systemPromptHint}")
             appendLine("Date: $today")
             appendLine("Open tasks: ${openTasks.size} (overdue: $overdueCount)")
             openTasks.take(8).forEach { t ->
@@ -190,6 +204,8 @@ fun HomeScreen(vm: FutureViewModel, onNavigate: (String) -> Unit) {
             apiKey = prefs?.geminiApiKey.orEmpty(),
             model = prefs?.geminiModel ?: "gemini-3.5-flash-lite",
             contextSummary = contextSummary,
+            initialEmotion = aliyaMood,
+            onMoodChange = { vm.setAliyaMood(it.name) },
             onDismiss = { aliyaOpen = false }
         )
     }
@@ -219,13 +235,12 @@ fun HomeScreen(vm: FutureViewModel, onNavigate: (String) -> Unit) {
         item(key = "header") {
             DashboardHeader(
                 today = today,
+                aliyaName = aliyaName,
+                aliyaFace = aliyaFace,
+                aliyaMood = aliyaMood,
+                proactiveMessage = if (prefs?.aliyaProactiveEnabled == true && !bubbleDismissed) proactiveText else null,
+                onDismissBubble = { bubbleDismissed = true },
                 onAliya = { aliyaOpen = true },
-                onCyclePalette = {
-                    val ids = com.future.life.ui.theme.FuturePalettes.map { it.id }
-                    val current = prefs?.paletteId ?: ids.first()
-                    val next = ids[(ids.indexOf(current) + 1) % ids.size]
-                    vm.setPalette(next)
-                },
                 onSearch = { onNavigate(Routes.SEARCH) },
                 onSettings = { onNavigate(Routes.SETTINGS) }
             )
@@ -296,8 +311,15 @@ fun HomeScreen(vm: FutureViewModel, onNavigate: (String) -> Unit) {
                         tasks = openTasks,
                         today = s.today,
                         zone = zone,
-                        onToggle = { vm.toggleTask(it) },
+                        onToggle = {
+                            if (!it.completed) {
+                                val nextMood = if (openTasks.size <= 1) AliyaEmotion.PROUD else AliyaEmotion.HAPPY
+                                vm.setAliyaMood(nextMood.name)
+                            }
+                            vm.toggleTask(it)
+                        },
                         onSnoozeTomorrow = { task ->
+                            vm.setAliyaMood(AliyaEmotion.SUSPICIOUS.name)
                             val tomorrow9am = java.time.LocalDateTime.of(s.today.plusDays(1), LocalTime.of(9, 0))
                                 .atZone(zone).toInstant().toEpochMilli()
                             vm.snoozeTask(task, tomorrow9am, newDueHasTime = false, label = "Moved to tomorrow")
@@ -378,54 +400,88 @@ fun HomeScreen(vm: FutureViewModel, onNavigate: (String) -> Unit) {
 @Composable
 private fun DashboardHeader(
     today: LocalDate,
+    aliyaName: String,
+    aliyaFace: AliyaFace,
+    aliyaMood: AliyaEmotion,
+    proactiveMessage: String?,
+    onDismissBubble: () -> Unit,
     onAliya: () -> Unit,
-    onCyclePalette: () -> Unit,
     onSearch: () -> Unit,
     onSettings: () -> Unit
 ) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        AliyaAvatar(
-            emotion = AliyaEmotion.NEUTRAL,
-            accent = MaterialTheme.colorScheme.primary,
-            casing = MaterialTheme.colorScheme.surfaceVariant,
-            visor = MaterialTheme.colorScheme.background,
-            border = MaterialTheme.colorScheme.outline,
-            size = 42.dp,
-            onClick = onAliya
-        )
-        Spacer(Modifier.width(10.dp))
-        Column(Modifier.weight(1f)) {
-            Text(
-                DateUtils.formatFullDate(today).uppercase(),
-                style = MaterialTheme.typography.labelSmall,
-                letterSpacing = 1.5.sp,
-                color = MaterialTheme.colorScheme.primary
+    Column(Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            AliyaAvatar(
+                emotion = aliyaMood,
+                face = aliyaFace,
+                accent = MaterialTheme.colorScheme.primary,
+                casing = MaterialTheme.colorScheme.surfaceVariant,
+                visor = MaterialTheme.colorScheme.background,
+                border = MaterialTheme.colorScheme.outline,
+                size = 46.dp,
+                onClick = onAliya
             )
-            Text(
-                "HOME BOARD",
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = 1.dp)
+            Spacer(Modifier.width(10.dp))
+            Column(Modifier.weight(1f)) {
+                Text(
+                    DateUtils.formatFullDate(today).uppercase(),
+                    style = MaterialTheme.typography.labelSmall,
+                    letterSpacing = 1.5.sp,
+                    color = MaterialTheme.colorScheme.primary
+                )
+                Text(
+                    aliyaName.uppercase(),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 1.dp)
+                )
+            }
+            FutureIconButton(
+                icon = Icons.Rounded.Search,
+                contentDescription = "Search",
+                onClick = onSearch
+            )
+            FutureIconButton(
+                icon = Icons.Rounded.Settings,
+                contentDescription = "Settings",
+                onClick = onSettings
             )
         }
-        FutureIconButton(
-            icon = Icons.Rounded.Palette,
-            contentDescription = "Cycle color theme",
-            onClick = onCyclePalette
-        )
-        FutureIconButton(
-            icon = Icons.Rounded.Search,
-            contentDescription = "Search",
-            onClick = onSearch
-        )
-        FutureIconButton(
-            icon = Icons.Rounded.Settings,
-            contentDescription = "Settings",
-            onClick = onSettings
-        )
+        if (proactiveMessage != null) {
+            Spacer(Modifier.height(8.dp))
+            Surface(
+                onClick = onAliya,
+                shape = RoundedCornerShape(FutureRadii.card),
+                color = MaterialTheme.colorScheme.surface,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.4f)),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        proactiveMessage,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.weight(1f)
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        "×",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(4.dp))
+                            .clickable { onDismissBubble() }
+                            .padding(horizontal = 6.dp, vertical = 2.dp)
+                    )
+                }
+            }
+        }
     }
 }
 

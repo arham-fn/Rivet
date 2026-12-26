@@ -102,8 +102,11 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.future.life.domain.AliyaEmotion
+import com.future.life.domain.AliyaFace
 import com.future.life.domain.Presets
 import com.future.life.domain.QuickTaskParser
+import com.future.life.ui.onboarding.RivetBootOverlay
 import com.future.life.ui.calendar.CalendarScreen
 import com.future.life.ui.calendar.EventEditorScreen
 import com.future.life.ui.components.FutureDivider
@@ -170,7 +173,23 @@ fun FutureRoot(vm: FutureViewModel) {
     }
     FutureTheme(p) {
         ApplySystemBars()
-        FutureAppContent(vm)
+        var showBoot by remember { mutableStateOf(!vm.bootAnimationShown) }
+        val aliyaFace = runCatching { AliyaFace.valueOf(p.aliyaFace) }.getOrDefault(AliyaFace.ORIGINAL)
+        val aliyaMood = runCatching { AliyaEmotion.valueOf(p.aliyaMood) }.getOrDefault(AliyaEmotion.NEUTRAL)
+        Box(Modifier.fillMaxSize()) {
+            FutureAppContent(vm)
+            if (showBoot) {
+                RivetBootOverlay(
+                    aliyaFace = aliyaFace,
+                    aliyaMood = aliyaMood,
+                    accent = MaterialTheme.colorScheme.primary,
+                    onFinished = {
+                        vm.markBootAnimationShown()
+                        showBoot = false
+                    }
+                )
+            }
+        }
     }
 }
 

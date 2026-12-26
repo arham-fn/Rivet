@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.AutoAwesome
@@ -36,6 +37,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -62,6 +64,9 @@ import com.future.life.ui.components.PrimaryButton
 import com.future.life.ui.components.ProgressRing
 import com.future.life.ui.components.SecondaryButton
 import com.future.life.ui.components.SegmentedControl
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.SkipNext
+import com.future.life.ui.components.SwipeActionRow
 import com.future.life.ui.components.WeekStrip
 import com.future.life.ui.theme.FutureMotion
 import com.future.life.ui.theme.FutureRadii
@@ -158,19 +163,53 @@ fun HabitsScreen(vm: FutureViewModel, onNavigate: (String) -> Unit) {
                     val step = if (habit.type == HabitType.DURATION && habit.targetValue >= 10.0) 5.0 else 1.0
                     val streak = HabitMath.currentStreak(habit, logs, today)
                     Box(Modifier.animateItem(placementSpec = FutureMotion.settle())) {
-                        TodayHabitCard(
-                            habit = habit,
-                            logs = logs,
-                            selectedDate = selectedDate,
-                            today = today,
-                            milestone = streak >= 6,
-                            onToggle = { vm.toggleHabit(habit, selectedDate) },
-                            onIncrement = {
-                                val next = (log?.value ?: 0.0) + step
-                                vm.saveHabitLog(habit, selectedDate, next, skipped = false, missed = false, note = log?.note.orEmpty())
-                            },
-                            onOpen = { onNavigate(Routes.habit(habit.id)) }
-                        )
+                        SwipeActionRow(
+                            onSwipeRight = { vm.toggleHabit(habit, selectedDate) },
+                            swipeRightLabel = if (log?.completed == true) "Undo ${habit.name}" else "Complete ${habit.name}",
+                            onSwipeLeft = { vm.setHabitSkipped(habit, selectedDate, log?.skipped != true) },
+                            swipeLeftLabel = if (log?.skipped == true) "Unskip ${habit.name}" else "Skip ${habit.name}",
+                            background = { offsetPx, committed ->
+                                val isRight = offsetPx > 0f
+                                val bg = if (isRight) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.secondaryContainer
+                                val fg = if (isRight) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSecondaryContainer
+                                Row(
+                                    modifier = Modifier
+                                        .matchParentSize()
+                                        .clip(RoundedCornerShape(FutureRadii.card))
+                                        .background(if (committed) bg else bg.copy(alpha = 0.55f))
+                                        .padding(horizontal = 16.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = if (isRight) Arrangement.Start else Arrangement.End
+                                ) {
+                                    Icon(
+                                        if (isRight) Icons.Rounded.Check else Icons.Rounded.SkipNext,
+                                        contentDescription = null,
+                                        tint = fg,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                    Spacer(Modifier.width(6.dp))
+                                    Text(
+                                        if (isRight) "Done" else "Skip",
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = fg
+                                    )
+                                }
+                            }
+                        ) {
+                            TodayHabitCard(
+                                habit = habit,
+                                logs = logs,
+                                selectedDate = selectedDate,
+                                today = today,
+                                milestone = streak >= 6,
+                                onToggle = { vm.toggleHabit(habit, selectedDate) },
+                                onIncrement = {
+                                    val next = (log?.value ?: 0.0) + step
+                                    vm.saveHabitLog(habit, selectedDate, next, skipped = false, missed = false, note = log?.note.orEmpty())
+                                },
+                                onOpen = { onNavigate(Routes.habit(habit.id)) }
+                            )
+                        }
                     }
                 }
             }
