@@ -12,6 +12,7 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
@@ -149,6 +150,7 @@ fun AliyaAvatar(
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
+    val currentEmotion by rememberUpdatedState(emotion)
     var simTimeMs by remember { mutableFloatStateOf(700f) }
     var shownEmotion by remember { mutableStateOf(emotion) }
     var switchAt by remember { mutableFloatStateOf(-999f) }
@@ -157,9 +159,10 @@ fun AliyaAvatar(
     var curAn by remember { mutableFloatStateOf(moodDef(emotion).an) }
     var curG by remember { mutableFloatStateOf(moodDef(emotion).g) }
 
-    var nextBlink by remember { mutableFloatStateOf(2200f) }
+    var nextBlink by remember { mutableFloatStateOf(1800f) }
     var blinkAt by remember { mutableFloatStateOf(-999f) }
-    var nextGaze by remember { mutableFloatStateOf(1600f) }
+    var nextDoubleBlink by remember { mutableStateOf(false) }
+    var nextGaze by remember { mutableFloatStateOf(1400f) }
     var gazeX by remember { mutableFloatStateOf(0f) }
     var gazeY by remember { mutableFloatStateOf(0f) }
     var lastFrameNanos by remember { mutableLongStateOf(0L) }
@@ -169,6 +172,7 @@ fun AliyaAvatar(
             switchAt = simTimeMs
             if (reducedMotion || !animateIdle) {
                 shownEmotion = emotion
+                switchAt = -999f
                 val goal = moodDef(emotion)
                 curHr = goal.hr; curHy = goal.hy; curAn = goal.an; curG = goal.g
             }
@@ -186,11 +190,18 @@ fun AliyaAvatar(
                 val dt = rawDt.coerceIn(0f, 50f) * speed
                 simTimeMs += dt
 
-                if (switchAt >= 0f && simTimeMs - switchAt >= 110f) {
-                    shownEmotion = emotion
+                // Switch to the latest requested emotion cleanly mid-blink
+                if (switchAt >= 0f && simTimeMs - switchAt >= 100f) {
+                    shownEmotion = currentEmotion
+                    if (simTimeMs - switchAt >= 220f) {
+                        switchAt = -999f
+                    }
+                } else if (switchAt < 0f && shownEmotion != currentEmotion) {
+                    switchAt = simTimeMs
                 }
+
                 val goal = moodDef(shownEmotion)
-                val k = 1f - exp(-dt / 130f)
+                val k = 1f - exp(-dt / 120f)
                 curHr += (goal.hr - curHr) * k
                 curHy += (goal.hy - curHy) * k
                 curAn += (goal.an - curAn) * k
@@ -198,16 +209,22 @@ fun AliyaAvatar(
 
                 if (simTimeMs > nextBlink) {
                     blinkAt = simTimeMs
-                    nextBlink = simTimeMs + goal.blinkMs * (0.6f + rng.nextFloat() * 0.8f)
+                    if (nextDoubleBlink) {
+                        nextDoubleBlink = false
+                        nextBlink = simTimeMs + 220f
+                    } else {
+                        nextDoubleBlink = rng.nextFloat() < 0.22f
+                        nextBlink = simTimeMs + goal.blinkMs * (0.55f + rng.nextFloat() * 0.7f)
+                    }
                 }
                 if (simTimeMs > nextGaze) {
-                    if (rng.nextFloat() < 0.6f) {
+                    if (rng.nextFloat() < 0.55f) {
                         gazeX = 0f; gazeY = 0f
                     } else {
                         gazeX = rng.nextFloat() * 14f - 7f
                         gazeY = rng.nextFloat() * 8f - 4f
                     }
-                    nextGaze = simTimeMs + 1200f + rng.nextFloat() * 2500f
+                    nextGaze = simTimeMs + 1100f + rng.nextFloat() * 2200f
                 }
             }
         }
@@ -292,11 +309,27 @@ fun AliyaAvatar(
         val hr = curHr + dr
         val open = 1f - shut
         val turn = if (!reducedMotion) sin(T / 2300f) * 3f + gx * 0.35f else 0f
+        val glowPulse = if (!reducedMotion) (0.72f + 0.28f * sin(T / 700f)) * (0.55f + 0.45f * curG) else 0.8f
 
         withTransform({
             translate(left = offX, top = offY)
             scale(scaleX = s, scaleY = s, pivot = Offset.Zero)
         }) {
+            // Soft ambient halo behind Aliya
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(
+                        LED_CYAN.copy(alpha = 0.22f * glowPulse),
+                        LED_CYAN.copy(alpha = 0.08f * glowPulse),
+                        Color.Transparent
+                    ),
+                    center = Offset(200f, 178f),
+                    radius = 190f
+                ),
+                radius = 190f,
+                center = Offset(200f, 178f)
+            )
+
             if (!smallMode) {
                 // Body & Shoulders (head+shoulders framing)
                 translate(top = breath) {
@@ -309,11 +342,20 @@ fun AliyaAvatar(
                     drawPoly(listOf(148f to 302f, 252f to 302f, 236f to 320f, 164f to 320f), darkBrush)
                     drawPoly(listOf(162f to 326f, 238f to 326f, 254f to 350f, 244f to 408f, 156f to 408f, 146f to 350f), sideBrush)
                     drawPoly(listOf(166f to 330f, 234f to 330f, 248f to 352f, 239f to 402f, 161f to 402f, 152f to 352f), frontBrush)
-                    // Chest core LED
+                    // Chest core LED with pulsing radial glow
+                    drawCircle(
+                        brush = Brush.radialGradient(
+                            listOf(LED_CYAN.copy(alpha = 0.42f * glowPulse), Color.Transparent),
+                            center = Offset(200f, 366f),
+                            radius = 42f
+                        ),
+                        radius = 42f,
+                        center = Offset(200f, 366f)
+                    )
                     drawCircle(steelBrush, 29f, Offset(200f, 366f))
                     drawCircle(Color(0xFF10181A), 22f, Offset(200f, 366f))
-                    drawCircle(LED_CYAN.copy(alpha = 0.25f * curG), 15f, Offset(200f, 366f))
-                    drawCircle(LED_CYAN.copy(alpha = 0.5f + 0.5f * curG), 10f, Offset(200f, 366f))
+                    drawCircle(LED_CYAN.copy(alpha = 0.3f * glowPulse), 16f, Offset(200f, 366f))
+                    drawCircle(LED_CYAN.copy(alpha = 0.65f + 0.35f * glowPulse), 10f, Offset(200f, 366f))
                     drawCircle(LED_HI, 3.5f, Offset(196f, 361f))
                 }
                 // Neck
@@ -327,29 +369,42 @@ fun AliyaAvatar(
                 translate(top = hy * 0.8f)
                 rotate(degrees = hr * 0.8f, pivot = Offset(200f, 280f))
             }) {
-                // Antenna
+                // Antenna with glowing tip
                 withTransform({
                     rotate(degrees = curAn + ant, pivot = Offset(122f, 76f))
                 }) {
                     drawLine(Color(0xFF8B98A1), Offset(122f, 80f), Offset(106f, 34f), 5f, StrokeCap.Round)
+                    drawCircle(
+                        brush = Brush.radialGradient(
+                            listOf(LED_CYAN.copy(alpha = 0.55f * glowPulse), Color.Transparent),
+                            center = Offset(106f, 32f),
+                            radius = 24f
+                        ),
+                        radius = 24f,
+                        center = Offset(106f, 32f)
+                    )
                     drawCircle(steelBrush, 10f, Offset(106f, 32f))
-                    drawCircle(LED_CYAN.copy(alpha = 0.4f + 0.6f * curG), 5f, Offset(106f, 32f))
+                    drawCircle(LED_CYAN.copy(alpha = 0.55f + 0.45f * glowPulse), 5.5f, Offset(106f, 32f))
+                    drawCircle(LED_HI, 2f, Offset(104.5f, 30.5f))
                 }
 
                 // Back/side panels parallax
                 translate(left = -turn * 0.6f) {
-                    // Acoustic side ear pods with cyan LED strip
+                    // Acoustic side ear pods with pulsing cyan LED strip
                     drawPoly(listOf(44f to 132f, 70f to 116f, 70f to 238f, 44f to 220f), sideBrush)
-                    drawLine(LED_CYAN.copy(alpha = 0.85f), Offset(54f, 150f), Offset(54f, 204f), 3.5f, StrokeCap.Round)
+                    drawLine(LED_CYAN.copy(alpha = 0.25f * glowPulse), Offset(54f, 148f), Offset(54f, 206f), 9f, StrokeCap.Round)
+                    drawLine(LED_CYAN.copy(alpha = 0.65f + 0.35f * glowPulse), Offset(54f, 150f), Offset(54f, 204f), 3.5f, StrokeCap.Round)
                     drawPoly(listOf(356f to 132f, 330f to 116f, 330f to 238f, 356f to 220f), sideBrush)
-                    drawLine(LED_CYAN.copy(alpha = 0.85f), Offset(346f, 150f), Offset(346f, 204f), 3.5f, StrokeCap.Round)
+                    drawLine(LED_CYAN.copy(alpha = 0.25f * glowPulse), Offset(346f, 148f), Offset(346f, 206f), 9f, StrokeCap.Round)
+                    drawLine(LED_CYAN.copy(alpha = 0.65f + 0.35f * glowPulse), Offset(346f, 150f), Offset(346f, 204f), 3.5f, StrokeCap.Round)
                     // Top brushed-steel crown
                     drawPoly(listOf(108f to 90f, 132f to 62f, 268f to 62f, 292f to 90f), topBrush)
                     drawPoly(listOf(70f to 118f, 90f to 90f, 132f to 62f, 108f to 90f), TOP_A)
                     drawPoly(listOf(330f to 118f, 310f to 90f, 268f to 62f, 292f to 90f), TOP_B)
                     // Illuminated crown vent bar
                     drawRoundRect(Color(0xFF0B1117), Offset(164f, 70f), Size(72f, 12f), CornerRadius(6f))
-                    drawLine(LED_CYAN.copy(alpha = 0.5f + 0.5f * curG), Offset(174f, 76f), Offset(226f, 76f), 3f, StrokeCap.Round)
+                    drawLine(LED_CYAN.copy(alpha = 0.22f * glowPulse), Offset(172f, 76f), Offset(228f, 76f), 8f, StrokeCap.Round)
+                    drawLine(LED_CYAN.copy(alpha = 0.6f + 0.4f * glowPulse), Offset(174f, 76f), Offset(226f, 76f), 3f, StrokeCap.Round)
                 }
 
                 // Under-chin bevel
@@ -369,12 +424,25 @@ fun AliyaAvatar(
                     val plate = listOf(94f to 132f, 118f to 112f, 282f to 112f, 306f to 132f, 306f to 224f, 284f to 244f, 116f to 244f, 94f to 224f)
                     drawPoly(plate, glassBrush)
                     drawPolyStroke(plate, Color(0xFF0A1218), 6f)
-                    drawPolyStroke(plate, LED_CYAN.copy(alpha = 0.22f), 2f)
+                    drawPolyStroke(plate, LED_CYAN.copy(alpha = 0.25f + 0.3f * glowPulse), 2.5f)
 
-                    // Steel lens rings
+                    // Steel lens rings with glowing eye halos
                     for (ex in listOf(152f, 248f)) {
                         drawCircle(steelBrush, 44f, Offset(ex, 170f))
                         drawCircle(lensBrush, 39f, Offset(ex, 170f))
+                        drawCircle(
+                            brush = Brush.radialGradient(
+                                listOf(
+                                    LED_CYAN.copy(alpha = 0.36f * glowPulse),
+                                    LED_CYAN.copy(alpha = 0.10f * glowPulse),
+                                    Color.Transparent
+                                ),
+                                center = Offset(ex + gx * 0.4f, 170f + gy * 0.4f),
+                                radius = 48f
+                            ),
+                            radius = 48f,
+                            center = Offset(ex + gx * 0.4f, 170f + gy * 0.4f)
+                        )
                         drawCircle(Color.Black, 39f, Offset(ex, 170f), style = Stroke(3f))
                     }
 
