@@ -182,8 +182,30 @@ fun HomeScreen(vm: FutureViewModel, onNavigate: (String) -> Unit) {
     val aliyaPersonality = runCatching { AliyaPersonality.valueOf(prefs?.aliyaPersonality ?: "TSUNDERE") }.getOrDefault(AliyaPersonality.TSUNDERE)
     val aliyaMood = runCatching { AliyaEmotion.valueOf(prefs?.aliyaMood ?: "NEUTRAL") }.getOrDefault(AliyaEmotion.NEUTRAL)
     val overdueCount = openTasks.count { it.dueAt?.toLocalDate(zone)?.isBefore(today) == true }
-    val proactiveText = remember(aliyaPersonality, overdueCount) {
-        AliyaDialogue.proactiveLine(aliyaPersonality, overdueCount, LocalTime.now().hour)
+    val currentHour = remember { LocalTime.now().hour }
+    val proactiveText = remember(aliyaPersonality, overdueCount, currentHour) {
+        AliyaDialogue.proactiveLine(aliyaPersonality, overdueCount, currentHour)
+    }
+
+    LaunchedEffect(state.loaded, overdueCount, openTasks.size, currentHour) {
+        if (!state.loaded) return@LaunchedEffect
+        val habitsDone = state.todaySnapshot?.habitsDone ?: 0
+        val habitsDue = state.todaySnapshot?.habitsDue ?: 0
+        val allHabitsDone = habitsDue > 0 && habitsDone >= habitsDue
+        val autoMood = when {
+            currentHour in 0..4 -> AliyaEmotion.SLEEPY
+            overdueCount >= 4 -> AliyaEmotion.IRRITATED
+            overdueCount in 2..3 -> AliyaEmotion.ANNOYED
+            overdueCount == 1 -> AliyaEmotion.WORRIED
+            openTasks.isEmpty() && allHabitsDone && currentHour >= 20 -> AliyaEmotion.QUIETLY_SATISFIED
+            openTasks.isEmpty() && allHabitsDone -> AliyaEmotion.PROUD
+            currentHour in 5..11 && openTasks.size >= 5 -> AliyaEmotion.DETERMINED
+            allHabitsDone -> AliyaEmotion.EXCITED
+            else -> null
+        }
+        if (autoMood != null && autoMood != aliyaMood) {
+            vm.setAliyaMood(autoMood.name)
+        }
     }
 
     if (aliyaOpen) {

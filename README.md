@@ -1,27 +1,47 @@
 # RIVET
 
-Offline-first personal operating system for Android (Jetpack Compose).
+An offline-first personal operating system for Android, built with Kotlin and Jetpack Compose.
 
-> Build consistency. Understand your patterns. Keep moving forward.
+> Plan. Focus. Execute.
 
 ## About
 
-**RIVET** combines tasks, daily planning, calendar scheduling, habits, goals, routines, focus sessions, life tracking, analytics, and an optional AI robot companion (**Aliya**) inside a dark graphite, precision-instrument interface.
+**RIVET** brings your tasks, daily planning, calendar, habits, goals, routines, focus timer, life tracking, analytics, and an animated robotic companion (**Aliya**) into a single dark-graphite, precision-instrument interface.
 
-- **Offline-first & private:** All data is stored locally on your device using Room and DataStore.
-- **No hardcoded keys:** Optional Gemini AI uses your own API key configured inside the app.
-- **Stack:** Kotlin · Jetpack Compose (BOM 2024.12.01) · Material 3 · Navigation Compose · Room · DataStore.
+- **Offline-first & private:** Every task, habit, event, note, and goal stays on your device in Room and DataStore.
+- **No hardcoded keys:** Optional cloud conversation with Aliya uses your own Google Gemini API key configured inside the app.
+- **Tech stack:** Kotlin · Jetpack Compose (BOM 2024.12.01) · Material 3 · Navigation Compose · Room · DataStore.
 
-## Features
+## Key Features
 
-- **6 permanent bottom navigation destinations:** `Home`, `Tasks`, `Planner`, `Calendar`, `Habits`, `Life` (swipeable via `HorizontalPager` with animated cyan indicator).
-- **Home command center:** Bento readiness deck, live `02 Tasks` with 1-tap completion & swipe-to-snooze, `03 Telemetry` donut & 7-day execution chart, and pull-to-refresh.
-- **Tasks:** Priorities, search, filters, subtasks, bulk multi-select (`Complete` / `Tomorrow` / `Archive`), and 6s Undo.
-- **Planner & Calendar:** Separate daily planning and chronological views sharing the same underlying data.
-- **Habits:** Daily protocols with inline `+1`/`+5` logging and completion animations.
-- **Life:** Goals, routines, focus timer, trackers, notes, and insights.
-- **Aliya:** Industrial robotic companion with 24 distinguishable LED visor expressions and optional Gemini AI (`gemini-3.5-flash-lite` configurable).
-- **Theme presets:** `Graphite Cyan` (default), `Midnight Lime`, `Arctic Steel`, `Ember Workshop`, `Monochrome`, `Warm Paper`.
+### Navigation & Shell
+- **6 permanent bottom navigation destinations:** `Home`, `Tasks`, `Planner`, `Calendar`, `Habits`, and `Life` — swipeable via `HorizontalPager` with a real-time sliding cyan indicator.
+- **Animated boot screen:** Cold-start sequence featuring the blinking hex mascot icon before fading cleanly into Home (tap to skip).
+- **One-handed & Calm modes:** Shift top content into thumb reach or reduce motion and haptics in one tap.
+
+### Home Command Center
+- **Bento readiness deck:** Live task completion donut ring, overdue counter, and quick jumps into Habits and Planner blocks.
+- **02 Tasks:** Queue sorted by overdue → due today → priority, with 1-tap checkbox completion, swipe right to complete, swipe left to snooze to tomorrow, and 6-second Undo.
+- **03 Telemetry:** Task breakdown donut chart (`DONE`, `OVERDUE`, `TODAY`, `QUEUE`) and a 7-day execution bar chart with `AVG`, `BEST`, and active-day stats.
+- **Pull-to-refresh** and **1-tap global Search** across tasks, habits, and notes.
+
+### Productivity Modules
+- **Tasks:** Priorities, categories, tags, search, subtasks, recurrence, and long-press bulk multi-select (`Complete`, `Tomorrow`, `Archive`).
+- **Planner:** Daily planning and time-block allocation synchronized with Calendar and Tasks.
+- **Calendar:** Month, Week, Day, and Upcoming chronological views.
+- **Habits:** Daily protocols with inline `+1`/`+5` quick logging, swipe right (done) / left (neutral skip), and squash-and-stretch particle completion animation.
+- **Life:** Goals, routines, focus timer, custom trackers, journal/notes, and trend insights.
+
+### Aliya (Animated Companion & Optional AI)
+- **Native Compose Canvas rig:** Graphite & cyan OLED display face with continuous idle bobbing, head tilt, antenna sway, gaze drift, and double-blinking across **24 distinguishable expressions**.
+- **Automatic mood engine:** Reacts automatically to overdue tasks, completion, time of day, snoozing, and chat phrases — mood persists in DataStore.
+- **8 personality presets:** `Tsundere` (default), `Assistant`, `Friend`, `Trainer`, `Motivator`, `Strategist`, `Calm`, and `Playful`, plus a customizable display name and dismissible proactive chat bubbles.
+- **Optional Gemini AI:** Tap Aliya in the Home header to chat using live RIVET context (`gemini-3.5-flash-lite` default, configurable in **Settings → Aliya Companion**).
+
+### Appearance & Feedback
+- **14 coordinated theme presets** with independent light & dark palettes: `Graphite Cyan` (default), `Midnight Lime`, `Arctic Steel`, `Ember Workshop`, `Monochrome`, `Warm Paper`, `Electric Violet`, `Signal Red`, `Deep Teal`, `Solar Gold`, `Rose Quartz`, `Cobalt Blue`, `Copper Alloy`, and `Glacier Mint`.
+- **Haptics & Sound cues:** Custom `VibrationEffect` waveforms and synthesized `ToneGenerator` chimes with **Test haptic** / **Test sound** buttons in **Settings → Comfort & motion**.
+- **Launcher App Shortcuts:** Long-press the app icon for quick access to **Add task**, **Focus**, and **Search**.
 
 ## Build & Install
 
