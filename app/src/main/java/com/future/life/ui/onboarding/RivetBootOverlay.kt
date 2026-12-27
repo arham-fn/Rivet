@@ -2,7 +2,6 @@ package com.future.life.ui.onboarding
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -14,6 +13,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -23,79 +23,66 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.future.life.domain.AliyaEmotion
 import com.future.life.domain.AliyaFace
-import com.future.life.ui.theme.LocalFutureReducedMotion
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlin.math.cos
-import kotlin.math.sin
 
 /**
- * Pure geometric precision-instrument boot sequence for RIVET (no mascot).
- * Hex emblem assembly, counter-rotating reticle rings, cyan laser sweep, wordmark lock-in.
+ * Animated cold-start boot screen featuring the RIVET mascot app icon.
+ * Pops in with slight overshoot, blinks its cyan eyes, reveals wordmark, and fades into Home.
  */
 @Composable
 fun RivetBootOverlay(
     @Suppress("UNUSED_PARAMETER") aliyaFace: AliyaFace = AliyaFace.ORIGINAL,
     @Suppress("UNUSED_PARAMETER") aliyaMood: AliyaEmotion = AliyaEmotion.NEUTRAL,
-    accent: Color = Color(0xFF12D9E8),
+    accent: Color = Color(0xFF00F0FF),
     onFinished: () -> Unit
 ) {
-    val reducedMotion = LocalFutureReducedMotion.current
-    val ringProgress = remember { Animatable(0f) }
-    val spin = remember { Animatable(0f) }
-    val coreScale = remember { Animatable(0.3f) }
-    val scanY = remember { Animatable(0f) }
+    val iconScale = remember { Animatable(0.68f) }
+    val iconAlpha = remember { Animatable(0f) }
+    val eyeScaleY = remember { Animatable(1f) }
+    val glowAlpha = remember { Animatable(0.15f) }
     val textAlpha = remember { Animatable(0f) }
-    val textTracking = remember { Animatable(18f) }
+    val textOffsetY = remember { Animatable(16f) }
     val overlayAlpha = remember { Animatable(1f) }
 
-    LaunchedEffect(reducedMotion) {
-        if (reducedMotion) {
-            ringProgress.snapTo(1f)
-            coreScale.snapTo(1f)
-            textAlpha.snapTo(1f)
-            textTracking.snapTo(10f)
-            delay(220L)
-            overlayAlpha.animateTo(0f, tween(160))
-            onFinished()
-            return@LaunchedEffect
-        }
+    LaunchedEffect(Unit) {
+        // 1. Pop icon in
+        launch { iconAlpha.animateTo(1f, tween(260, easing = FastOutSlowInEasing)) }
+        launch { iconScale.animateTo(1.06f, tween(340, easing = FastOutSlowInEasing)) }
+        launch { glowAlpha.animateTo(0.45f, tween(380, easing = FastOutSlowInEasing)) }
+        delay(340L)
+        iconScale.animateTo(1f, tween(180, easing = FastOutSlowInEasing))
 
-        launch {
-            ringProgress.animateTo(1f, tween(650, easing = FastOutSlowInEasing))
-        }
-        launch {
-            spin.animateTo(180f, tween(1100, easing = LinearEasing))
-        }
-        launch {
-            coreScale.animateTo(1f, tween(520, easing = FastOutSlowInEasing))
-        }
-        launch {
-            delay(180L)
-            scanY.animateTo(1f, tween(540, easing = FastOutSlowInEasing))
-        }
-        delay(540L)
-        launch {
-            textAlpha.animateTo(1f, tween(340, easing = FastOutSlowInEasing))
-        }
-        launch {
-            textTracking.animateTo(10f, tween(420, easing = FastOutSlowInEasing))
-        }
-        delay(680L)
-        overlayAlpha.animateTo(0f, tween(260, easing = FastOutSlowInEasing))
+        // 2. First natural blink
+        eyeScaleY.animateTo(0.10f, tween(95, easing = FastOutSlowInEasing))
+        eyeScaleY.animateTo(1f, tween(115, easing = FastOutSlowInEasing))
+
+        // 3. Wordmark reveal
+        launch { textAlpha.animateTo(1f, tween(280, easing = FastOutSlowInEasing)) }
+        launch { textOffsetY.animateTo(0f, tween(280, easing = FastOutSlowInEasing)) }
+        delay(220L)
+
+        // 4. Quick second blink before entering app
+        eyeScaleY.animateTo(0.10f, tween(85, easing = FastOutSlowInEasing))
+        eyeScaleY.animateTo(1f, tween(110, easing = FastOutSlowInEasing))
+        delay(360L)
+
+        // 5. Smooth fade into Home
+        overlayAlpha.animateTo(0f, tween(240, easing = FastOutSlowInEasing))
         onFinished()
     }
 
@@ -103,7 +90,7 @@ fun RivetBootOverlay(
         modifier = Modifier
             .fillMaxSize()
             .graphicsLayer { alpha = overlayAlpha.value }
-            .background(Color(0xFF070A0F))
+            .background(Color(0xFF05070B))
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
@@ -111,129 +98,105 @@ fun RivetBootOverlay(
             ),
         contentAlignment = Alignment.Center
     ) {
-        Canvas(Modifier.fillMaxSize()) {
-            val p = ringProgress.value
-            val cx = center.x
-            val cy = center.y - 28.dp.toPx()
-
-            // Subtle architectural grid
-            val step = 48.dp.toPx()
-            val gridColor = accent.copy(alpha = 0.045f * p)
-            var x = 0f
-            while (x < size.width) {
-                drawLine(gridColor, Offset(x, 0f), Offset(x, size.height), 1f)
-                x += step
-            }
-            var y = 0f
-            while (y < size.height) {
-                drawLine(gridColor, Offset(0f, y), Offset(size.width, y), 1f)
-                y += step
-            }
-
-            // Counter-rotating reticle arcs
-            val outerR = 96.dp.toPx()
-            val innerR = 72.dp.toPx()
-            rotate(degrees = spin.value, pivot = Offset(cx, cy)) {
-                drawArc(
-                    color = accent.copy(alpha = 0.55f * p),
-                    startAngle = 0f,
-                    sweepAngle = 110f * p,
-                    useCenter = false,
-                    topLeft = Offset(cx - outerR, cy - outerR),
-                    size = Size(outerR * 2, outerR * 2),
-                    style = Stroke(2.dp.toPx(), cap = StrokeCap.Square)
-                )
-                drawArc(
-                    color = accent.copy(alpha = 0.55f * p),
-                    startAngle = 180f,
-                    sweepAngle = 110f * p,
-                    useCenter = false,
-                    topLeft = Offset(cx - outerR, cy - outerR),
-                    size = Size(outerR * 2, outerR * 2),
-                    style = Stroke(2.dp.toPx(), cap = StrokeCap.Square)
-                )
-            }
-            rotate(degrees = -spin.value * 1.4f, pivot = Offset(cx, cy)) {
-                drawArc(
-                    color = Color(0xFFB5DF69).copy(alpha = 0.45f * p),
-                    startAngle = 90f,
-                    sweepAngle = 80f * p,
-                    useCenter = false,
-                    topLeft = Offset(cx - innerR, cy - innerR),
-                    size = Size(innerR * 2, innerR * 2),
-                    style = Stroke(1.5.dp.toPx(), cap = StrokeCap.Square)
-                )
-                drawArc(
-                    color = Color(0xFFB5DF69).copy(alpha = 0.45f * p),
-                    startAngle = 270f,
-                    sweepAngle = 80f * p,
-                    useCenter = false,
-                    topLeft = Offset(cx - innerR, cy - innerR),
-                    size = Size(innerR * 2, innerR * 2),
-                    style = Stroke(1.5.dp.toPx(), cap = StrokeCap.Square)
-                )
-            }
-
-            // Geometric RIVET hex core emblem
-            val hexR = 46.dp.toPx() * coreScale.value
-            val hex = Path().apply {
-                for (i in 0..5) {
-                    val ang = Math.toRadians((-90 + i * 60).toDouble())
-                    val px = cx + (cos(ang) * hexR).toFloat()
-                    val py = cy + (sin(ang) * hexR).toFloat()
-                    if (i == 0) moveTo(px, py) else lineTo(px, py)
-                }
-                close()
-            }
-            drawPath(hex, Color(0xFF101722))
-            drawPath(hex, accent.copy(alpha = p), style = Stroke(3.dp.toPx(), join = StrokeJoin.Miter))
-
-            // Inner glowing precision core diamond
-            val d = 16.dp.toPx() * coreScale.value
-            val diamond = Path().apply {
-                moveTo(cx, cy - d); lineTo(cx + d, cy); lineTo(cx, cy + d); lineTo(cx - d, cy); close()
-            }
-            drawPath(diamond, accent.copy(alpha = 0.9f * p))
-
-            // Laser scan sweep
-            val sy = scanY.value
-            if (sy > 0f && sy < 1f) {
-                val scanPos = size.height * sy
-                drawRect(
-                    brush = Brush.verticalGradient(
-                        colors = listOf(Color.Transparent, accent.copy(alpha = 0.28f), Color.Transparent),
-                        startY = scanPos - 26.dp.toPx(),
-                        endY = scanPos + 26.dp.toPx()
-                    ),
-                    topLeft = Offset(0f, scanPos - 26.dp.toPx()),
-                    size = Size(size.width, 52.dp.toPx())
-                )
-                drawLine(accent.copy(alpha = 0.95f), Offset(0f, scanPos), Offset(size.width, scanPos), 1.5.dp.toPx())
-            }
-        }
-
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
-            modifier = Modifier.graphicsLayer {
-                alpha = textAlpha.value
-                translationY = 104.dp.toPx()
-            }
+            verticalArrangement = Arrangement.Center
         ) {
-            Text(
-                "RIVET",
-                style = MaterialTheme.typography.headlineLarge.copy(
-                    letterSpacing = textTracking.value.sp,
-                    fontWeight = FontWeight.ExtraBold
-                ),
-                color = Color(0xFFEDF3F5)
-            )
-            Spacer(Modifier.height(6.dp))
-            Text(
-                "PLAN. FOCUS. EXECUTE.",
-                style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 3.2.sp),
-                color = accent
-            )
+            Canvas(
+                modifier = Modifier
+                    .size(164.dp)
+                    .graphicsLayer {
+                        alpha = iconAlpha.value
+                        scaleX = iconScale.value
+                        scaleY = iconScale.value
+                    }
+            ) {
+                val s = size.minDimension / 108f
+                withTransform({
+                    scale(s, s, Offset.Zero)
+                }) {
+                    // Subtle outer hex glow ring
+                    val bgHex = Path().apply {
+                        moveTo(54f, 10f); lineTo(92f, 32f); lineTo(92f, 76f)
+                        lineTo(54f, 98f); lineTo(16f, 76f); lineTo(16f, 32f); close()
+                    }
+                    drawPath(
+                        bgHex,
+                        color = accent.copy(alpha = glowAlpha.value * 0.55f),
+                        style = Stroke(width = 1.4f, join = StrokeJoin.Miter)
+                    )
+
+                    // Hex mascot shell (matches ic_launcher_foreground.xml)
+                    val shell = Path().apply {
+                        moveTo(54f, 23f); lineTo(80f, 38f); lineTo(80f, 70f)
+                        lineTo(54f, 85f); lineTo(28f, 70f); lineTo(28f, 38f); close()
+                    }
+                    drawPath(shell, color = Color(0xFF0D121B))
+                    drawPath(
+                        shell,
+                        color = Color(0xFFF8FBFD),
+                        style = Stroke(width = 3.5f, join = StrokeJoin.Miter)
+                    )
+
+                    // Neon cyan corner notch
+                    val notch = Path().apply {
+                        moveTo(54f, 23f); lineTo(80f, 38f); lineTo(66f, 47f); lineTo(49f, 38f); close()
+                    }
+                    drawPath(notch, color = Color(0xFF00F0FF))
+
+                    // Magenta accent pin
+                    drawRect(
+                        color = Color(0xFFFF2E88),
+                        topLeft = Offset(34f, 63f),
+                        size = Size(8f, 4f)
+                    )
+
+                    // Blinking cyan eyes
+                    withTransform({
+                        translate(left = 0f, top = 51f)
+                        scale(scaleX = 1f, scaleY = eyeScaleY.value, pivot = Offset(54f, 0f))
+                        translate(left = 0f, top = -51f)
+                    }) {
+                        drawCircle(color = Color(0xFF00F0FF).copy(alpha = 0.28f), radius = 6.2f, center = Offset(41f, 51f))
+                        drawCircle(color = Color(0xFF00F0FF), radius = 3.4f, center = Offset(41f, 51f))
+                        drawCircle(color = Color(0xFF00F0FF).copy(alpha = 0.28f), radius = 6.2f, center = Offset(67f, 51f))
+                        drawCircle(color = Color(0xFF00F0FF), radius = 3.4f, center = Offset(67f, 51f))
+                    }
+
+                    // Tactile visor mouth
+                    drawLine(
+                        color = Color(0xFFF8FBFD),
+                        start = Offset(46f, 66f),
+                        end = Offset(62f, 62f),
+                        strokeWidth = 3f,
+                        cap = StrokeCap.Square
+                    )
+                }
+            }
+
+            Spacer(Modifier.height(18.dp))
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier.graphicsLayer {
+                    alpha = textAlpha.value
+                    translationY = textOffsetY.value
+                }
+            ) {
+                Text(
+                    "RIVET",
+                    style = MaterialTheme.typography.headlineLarge.copy(
+                        letterSpacing = 9.sp,
+                        fontWeight = FontWeight.ExtraBold
+                    ),
+                    color = Color(0xFFEDF3F5)
+                )
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    "PLAN. FOCUS. EXECUTE.",
+                    style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 3.sp),
+                    color = accent
+                )
+            }
         }
     }
 }

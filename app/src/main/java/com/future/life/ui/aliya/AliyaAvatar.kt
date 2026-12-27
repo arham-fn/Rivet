@@ -252,12 +252,12 @@ fun AliyaAvatar(
         val shut = if (!reducedMotion && switchAt >= 0f && w in 0f..1f) sin(w * PI).toFloat() else 0f
         val blink = if (!reducedMotion && q in 0f..1f) sin(q * PI).toFloat() else 0f
 
-        var breath = if (!reducedMotion) sin(T / 650f) * 2.5f else 0f
-        var dy = if (!reducedMotion) sin(T / 650f) * 1.8f else 0f
-        var dr = if (!reducedMotion) sin(T / 1900f) * 1.3f else 0f
-        var ant = if (!reducedMotion) sin(T / 800f) * 3f else 0f
-        var gx = if (!reducedMotion) gazeX else 0f
-        var gy = if (!reducedMotion) gazeY else 0f
+        var breath = if (!reducedMotion) sin(T / 520f) * 5.5f else 0f
+        var dy = if (!reducedMotion) sin(T / 520f) * 6.5f else 0f
+        var dr = if (!reducedMotion) sin(T / 1100f) * 4.5f else 0f
+        var ant = if (!reducedMotion) sin(T / 480f) * 10f else 0f
+        var gx = if (!reducedMotion) gazeX * 1.4f + sin(T / 1400f) * 4f else 0f
+        var gy = if (!reducedMotion) gazeY * 1.2f else 0f
         val talkAmp = if (talking && !reducedMotion) abs(sin(T / 90f)) * 11f else 0f
 
         if (!reducedMotion && animateIdle) {
