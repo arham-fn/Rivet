@@ -174,6 +174,9 @@ fun FutureRoot(vm: FutureViewModel) {
     FutureTheme(p) {
         ApplySystemBars()
         var showBoot by remember { mutableStateOf(!vm.bootAnimationShown) }
+        LaunchedEffect(showBoot) {
+            if (showBoot) vm.markBootAnimationShown()
+        }
         val aliyaFace = runCatching { AliyaFace.valueOf(p.aliyaFace) }.getOrDefault(AliyaFace.ORIGINAL)
         val aliyaMood = runCatching { AliyaEmotion.valueOf(p.aliyaMood) }.getOrDefault(AliyaEmotion.NEUTRAL)
         Box(Modifier.fillMaxSize()) {
