@@ -67,6 +67,7 @@ import com.future.life.ui.Routes
 import com.future.life.ui.components.CategoryChip
 import com.future.life.ui.components.ChipRow
 import com.future.life.ui.components.EmptyState
+import com.future.life.ui.components.FeedbackEngine
 import com.future.life.ui.components.FutureCard
 import com.future.life.ui.components.FutureCheckbox
 import com.future.life.ui.components.FutureIconButton
@@ -76,6 +77,8 @@ import com.future.life.ui.components.futureSharedElement
 import com.future.life.ui.theme.FutureMotion
 import com.future.life.ui.theme.FutureRadii
 import com.future.life.ui.theme.LocalFutureHaptics
+import com.future.life.ui.theme.LocalFutureSounds
+import androidx.compose.ui.platform.LocalContext
 import com.future.life.ui.theme.hardOffsetShadow
 import com.future.life.ui.components.PillChip
 import java.time.LocalDate
@@ -109,7 +112,9 @@ fun TasksScreen(vm: FutureViewModel, onNavigate: (String) -> Unit, onBack: (() -
     val subtasksByTask = subtasks.groupBy { it.taskId }
     var selectedIds by remember { mutableStateOf(setOf<Long>()) }
     val multiSelect = selectedIds.isNotEmpty()
+    val context = LocalContext.current
     val hapticsEnabled = LocalFutureHaptics.current
+    val soundsEnabled = LocalFutureSounds.current
     val haptic = LocalHapticFeedback.current
 
     Box(Modifier.fillMaxSize()) {
@@ -211,11 +216,16 @@ fun TasksScreen(vm: FutureViewModel, onNavigate: (String) -> Unit, onBack: (() -
                 val isSelected = task.id in selectedIds
                 SwipeActionRow(
                     onSwipeRight = if (!task.archived && !multiSelect) {
-                        { vm.toggleTask(task) }
+                        {
+                            val cue = if (task.completed) FeedbackEngine.Cue.TICK else FeedbackEngine.Cue.COMPLETE
+                            FeedbackEngine.play(context, cue, hapticsEnabled, soundsEnabled)
+                            vm.toggleTask(task)
+                        }
                     } else null,
                     swipeRightLabel = "Complete ${task.title}",
                     onSwipeLeft = if (!task.archived && !multiSelect) {
                         {
+                            FeedbackEngine.play(context, FeedbackEngine.Cue.SNOOZE, hapticsEnabled, soundsEnabled)
                             val tomorrow9am = java.time.LocalDateTime.of(today.plusDays(1), java.time.LocalTime.of(9, 0))
                                 .atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
                             vm.snoozeTask(task, tomorrow9am, newDueHasTime = false, label = "Moved to tomorrow")

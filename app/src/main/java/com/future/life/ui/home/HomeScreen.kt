@@ -1,4 +1,4 @@
-﻿package com.future.life.ui.home
+package com.future.life.ui.home
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
@@ -1119,10 +1119,29 @@ private fun TasksBoardModule(
                             "${DateUtils.relativeDayLabel(dueDate, today)} · ${DateUtils.formatTime(task.dueAt, zone)}"
                         else -> DateUtils.relativeDayLabel(dueDate, today)
                     }
+                    val feedbackCtx = androidx.compose.ui.platform.LocalContext.current
+                    val feedbackHaptics = com.future.life.ui.theme.LocalFutureHaptics.current
+                    val feedbackSounds = com.future.life.ui.theme.LocalFutureSounds.current
                     SwipeActionRow(
-                        onSwipeRight = { onToggle(task) },
+                        onSwipeRight = {
+                            com.future.life.ui.components.FeedbackEngine.play(
+                                feedbackCtx,
+                                if (task.completed) com.future.life.ui.components.FeedbackEngine.Cue.TICK else com.future.life.ui.components.FeedbackEngine.Cue.COMPLETE,
+                                feedbackHaptics,
+                                feedbackSounds
+                            )
+                            onToggle(task)
+                        },
                         swipeRightLabel = "Complete ${task.title}",
-                        onSwipeLeft = { onSnoozeTomorrow(task) },
+                        onSwipeLeft = {
+                            com.future.life.ui.components.FeedbackEngine.play(
+                                feedbackCtx,
+                                com.future.life.ui.components.FeedbackEngine.Cue.SNOOZE,
+                                feedbackHaptics,
+                                feedbackSounds
+                            )
+                            onSnoozeTomorrow(task)
+                        },
                         swipeLeftLabel = "Snooze ${task.title} to tomorrow",
                         background = { offsetPx, committed ->
                             val isRight = offsetPx > 0f

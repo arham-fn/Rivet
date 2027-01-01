@@ -66,12 +66,16 @@ import com.future.life.ui.components.SecondaryButton
 import com.future.life.ui.components.SegmentedControl
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.SkipNext
+import com.future.life.ui.components.FeedbackEngine
 import com.future.life.ui.components.SwipeActionRow
 import com.future.life.ui.components.WeekStrip
 import com.future.life.ui.theme.FutureMotion
 import com.future.life.ui.theme.FutureRadii
+import com.future.life.ui.theme.LocalFutureHaptics
 import com.future.life.ui.theme.LocalFutureIsDark
+import com.future.life.ui.theme.LocalFutureSounds
 import com.future.life.ui.theme.ensureContrast
+import androidx.compose.ui.platform.LocalContext
 import java.time.LocalDate
 import kotlin.math.roundToInt
 
@@ -86,6 +90,9 @@ fun HabitsScreen(vm: FutureViewModel, onNavigate: (String) -> Unit) {
 
     val active = habits.filter { !it.archived }
     val archived = habits.filter { it.archived }
+    val context = LocalContext.current
+    val hapticsEnabled = LocalFutureHaptics.current
+    val soundsEnabled = LocalFutureSounds.current
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -164,9 +171,24 @@ fun HabitsScreen(vm: FutureViewModel, onNavigate: (String) -> Unit) {
                     val streak = HabitMath.currentStreak(habit, logs, today)
                     Box(Modifier.animateItem(placementSpec = FutureMotion.settle())) {
                         SwipeActionRow(
-                            onSwipeRight = { vm.toggleHabit(habit, selectedDate) },
+                            onSwipeRight = {
+                                val cue = if (log?.completed == true) FeedbackEngine.Cue.TICK
+                                    else if (streak >= 6) FeedbackEngine.Cue.MILESTONE
+                                    else FeedbackEngine.Cue.COMPLETE
+                                FeedbackEngine.play(context, cue, hapticsEnabled, soundsEnabled)
+                                vm.toggleHabit(habit, selectedDate)
+                            },
                             swipeRightLabel = if (log?.completed == true) "Undo ${habit.name}" else "Complete ${habit.name}",
-                            onSwipeLeft = { vm.setHabitSkipped(habit, selectedDate, log?.skipped != true) },
+                            onSwipeLeft = {
+                                val skipping = log?.skipped != true
+                                FeedbackEngine.play(
+                                    context,
+                                    if (skipping) FeedbackEngine.Cue.SNOOZE else FeedbackEngine.Cue.TICK,
+                                    hapticsEnabled,
+                                    soundsEnabled
+                                )
+                                vm.setHabitSkipped(habit, selectedDate, skipping)
+                            },
                             swipeLeftLabel = if (log?.skipped == true) "Unskip ${habit.name}" else "Skip ${habit.name}",
                             background = { offsetPx, committed ->
                                 val isRight = offsetPx > 0f
@@ -205,6 +227,8 @@ fun HabitsScreen(vm: FutureViewModel, onNavigate: (String) -> Unit) {
                                 onToggle = { vm.toggleHabit(habit, selectedDate) },
                                 onIncrement = {
                                     val next = (log?.value ?: 0.0) + step
+                                    val cue = if (next >= habit.targetValue) FeedbackEngine.Cue.COMPLETE else FeedbackEngine.Cue.TICK
+                                    FeedbackEngine.play(context, cue, hapticsEnabled, soundsEnabled)
                                     vm.saveHabitLog(habit, selectedDate, next, skipped = false, missed = false, note = log?.note.orEmpty())
                                 },
                                 onOpen = { onNavigate(Routes.habit(habit.id)) }
