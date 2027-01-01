@@ -39,7 +39,7 @@ An offline-first personal operating system for Android, built with Kotlin and Je
 - **Optional Gemini AI:** Tap Aliya in the Home header to chat using live RIVET context (`gemini-3.5-flash-lite` default, configurable in **Settings → Aliya Companion**).
 
 ### Appearance & Feedback
-- **14 coordinated theme presets** with independent light & dark palettes: `Graphite Cyan` (default), `Midnight Lime`, `Arctic Steel`, `Ember Workshop`, `Monochrome`, `Warm Paper`, `Electric Violet`, `Signal Red`, `Deep Teal`, `Solar Gold`, `Rose Quartz`, `Cobalt Blue`, `Copper Alloy`, and `Glacier Mint`.
+- **23 coordinated theme presets** with independent light & dark palettes, including `Graphite Cyan` (default), `Midnight Lime`, `Arctic Steel`, `Ember Workshop`, `Monochrome`, `Warm Paper`, `Electric Violet`, `Signal Red`, `Deep Teal`, `Solar Gold`, `Rose Quartz`, `Cobalt Blue`, `Copper Alloy`, and `Glacier Mint`.
 - **Haptics & Sound cues:** Custom `VibrationEffect` waveforms and synthesized `ToneGenerator` chimes with **Test haptic** / **Test sound** buttons in **Settings → Comfort & motion**.
 - **Launcher App Shortcuts:** Long-press the app icon for quick access to **Add task**, **Focus**, and **Search**.
 
