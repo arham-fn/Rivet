@@ -535,7 +535,7 @@ fun SettingsScreen(vm: FutureViewModel, onBack: () -> Unit, onNavigate: (String)
                         Text("Private by design", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onPrimaryContainer)
                         Spacer(Modifier.height(3.dp))
                         Text(
-                            "RIVET works completely offline. It has no internet permission, no account, no cloud sync, and no backup export. Everything you write stays in this app's local storage on this device. Clearing app data or uninstalling removes it permanently, so keep your own copies of anything irreplaceable.",
+                            "Your data is stored on this phone in local storage, with no account, cloud sync, or analytics. If you add your own Gemini API key, Aliya chat sends your message and some app context (including task titles) to Google over the internet. Clearing app data or uninstalling removes your local data permanently unless you keep a backup.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onPrimaryContainer
                         )
@@ -551,7 +551,7 @@ fun SettingsScreen(vm: FutureViewModel, onBack: () -> Unit, onNavigate: (String)
                 Text("Version ${BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    "Offline command deck for tasks, habits, focus, events, goals, and notes — built strictly for local use.",
+                    "Local-first command deck for tasks, habits, focus, events, goals, and notes, with optional Gemini-powered Aliya chat.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

@@ -232,7 +232,7 @@ private fun PageIntro() {
 private fun PageFeatures() {
     Column(Modifier.fillMaxWidth()) {
         Text(
-            "OFFLINE COMMAND SYSTEM",
+            "LOCAL-FIRST COMMAND SYSTEM",
             style = MaterialTheme.typography.labelMedium,
             letterSpacing = 2.sp,
             color = MaterialTheme.colorScheme.secondary
@@ -241,8 +241,8 @@ private fun PageFeatures() {
         Text("Built for speed. Ready.", style = MaterialTheme.typography.headlineLarge, color = MaterialTheme.colorScheme.onBackground)
         Spacer(Modifier.height(18.dp))
         FeatureRow(Icons.Rounded.SelfImprovement, "Habits & routines", "Daily protocols with flexible schedules, streaks, skip days and reusable routines.")
-        FeatureRow(Icons.Rounded.CalendarMonth, "Planner, tasks & calendar", "Time-block your day, batch tasks, and track events in one offline calendar.")
-        FeatureRow(Icons.Rounded.TrackChanges, "Goals & telemetry", "Track milestones, custom metrics, and live charts with zero network.")
+        FeatureRow(Icons.Rounded.CalendarMonth, "Planner, tasks & calendar", "Time-block your day, batch tasks, and track events in one local calendar.")
+        FeatureRow(Icons.Rounded.TrackChanges, "Goals & telemetry", "Track milestones, custom metrics, and live charts on your device.")
     }
 }
 
@@ -276,7 +276,7 @@ private fun PagePrivacy(name: String, onNameChange: (String) -> Unit, understood
         Text("Yours alone. Truly.", style = MaterialTheme.typography.headlineLarge, color = MaterialTheme.colorScheme.onBackground)
         Spacer(Modifier.height(10.dp))
         Text(
-            "RIVET works completely offline. There is no account, no cloud sync, and no analytics.",
+            "Your data is stored on this phone with no account, no cloud sync, and no analytics. If you add your own Gemini API key, Aliya chat sends your message and some app context (including task titles) to Google.",
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )

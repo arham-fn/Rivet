@@ -8,8 +8,8 @@ An offline-first personal operating system for Android, built with Kotlin and Je
 
 **RIVET** brings your tasks, daily planning, calendar, habits, goals, routines, focus timer, life tracking, analytics, and an animated robotic companion (**Aliya**) into a single dark-graphite, precision-instrument interface.
 
-- **Offline-first & private:** Every task, habit, event, note, and goal stays on your device in Room and DataStore.
-- **No hardcoded keys:** Optional cloud conversation with Aliya uses your own Google Gemini API key configured inside the app.
+- **Local-first & private:** Every task, habit, event, note, and goal is stored on your phone in Room and DataStore, with no account, cloud sync, or analytics.
+- **No hardcoded keys:** If you add your own Google Gemini API key inside the app, Aliya chat sends your message and some app context (including task titles) to Google.
 - **Tech stack:** Kotlin · Jetpack Compose (BOM 2024.12.01) · Material 3 · Navigation Compose · Room · DataStore.
 
 ## Key Features
