@@ -1,4 +1,4 @@
-﻿package com.future.life.data.prefs
+package com.future.life.data.prefs
 
 import android.content.Context
 import androidx.datastore.core.DataStore
@@ -259,5 +259,41 @@ class UserPreferencesRepository(private val context: Context) {
         it[Keys.timerStartedAt] = 0L
         it[Keys.timerLabel] = ""
         it.remove(Keys.timerTaskId)
+    }
+
+    suspend fun restoreFromBackup(b: com.future.life.data.backup.BackupPrefs) = edit {
+        it[Keys.onboarding] = b.onboardingComplete
+        it[Keys.name] = b.userName
+        it[Keys.themeMode] = b.themeMode
+        it[Keys.palette] = b.paletteId
+        if (b.customAccent == null) it.remove(Keys.customAccent) else it[Keys.customAccent] = b.customAccent
+        if (b.customBackground == null) it.remove(Keys.customBackground) else it[Keys.customBackground] = b.customBackground
+        if (b.customSurface == null) it.remove(Keys.customSurface) else it[Keys.customSurface] = b.customSurface
+        it[Keys.compact] = b.compactMode
+        // Intentionally leave Keys.geminiApiKey untouched.
+        it[Keys.geminiModel] = b.geminiModel.trim().ifEmpty { "gemini-3.5-flash-lite" }
+        it[Keys.aliyaName] = b.aliyaName.trim().ifEmpty { "Aliya" }
+        it[Keys.aliyaFace] = b.aliyaFace
+        it[Keys.aliyaPersonality] = b.aliyaPersonality
+        it[Keys.aliyaMood] = b.aliyaMood
+        it[Keys.aliyaProactive] = b.aliyaProactiveEnabled
+        it[Keys.calm] = b.calmMode
+        it[Keys.oneHanded] = b.oneHandedMode
+        it[Keys.haptics] = b.hapticsEnabled
+        it[Keys.sounds] = b.soundsEnabled
+        it[Keys.focusDuration] = b.focusDurationMin.coerceIn(1, 180)
+        it[Keys.shortBreak] = b.shortBreakMin.coerceIn(1, 60)
+        it[Keys.longBreak] = b.longBreakMin.coerceIn(1, 90)
+        it[Keys.focusCategory] = b.focusCategory
+        it[Keys.focusLabel] = b.focusLabel
+        it[Keys.timerState] = b.timerState
+        it[Keys.timerMode] = b.timerMode
+        it[Keys.timerEndAt] = b.timerEndAt
+        it[Keys.timerRemaining] = b.timerRemainingSec
+        it[Keys.timerPlanned] = b.timerPlannedSec
+        it[Keys.timerStartedAt] = b.timerStartedAt
+        it[Keys.timerLabel] = b.timerLabel
+        it[Keys.timerCategory] = b.timerCategory
+        if (b.timerTaskId == null) it.remove(Keys.timerTaskId) else it[Keys.timerTaskId] = b.timerTaskId
     }
 }

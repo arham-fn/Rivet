@@ -42,6 +42,12 @@ class FutureViewModel(application: Application) : AndroidViewModel(application) 
     private val container: AppContainer = (application as FutureApp).container
     private val repo = container.repository
     private val prefsRepo = container.preferences
+    private val backupManager = com.future.life.data.backup.BackupManager(container.database, prefsRepo)
+
+    suspend fun exportBackupJson(): String = backupManager.exportJson()
+
+    suspend fun importBackupJson(raw: String): Result<com.future.life.data.backup.BackupSummary> =
+        backupManager.importJson(raw)
 
     val prefs: StateFlow<UserPreferences?> = prefsRepo.preferences.stateIn(viewModelScope, SharingStarted.Eagerly, null)
     val dashboard: StateFlow<DashboardState> = container.dashboardRepository.state

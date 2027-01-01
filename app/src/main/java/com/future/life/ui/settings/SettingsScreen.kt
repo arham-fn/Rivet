@@ -6,6 +6,10 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.material3.AlertDialog
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -526,6 +530,120 @@ fun SettingsScreen(vm: FutureViewModel, onBack: () -> Unit, onNavigate: (String)
             }
         }
 
+        item(key = "backup") {
+            val backupScope = androidx.compose.runtime.rememberCoroutineScope()
+            var pendingImportRaw by remember { mutableStateOf<String?>(null) }
+            var pendingImportRows by remember { mutableStateOf(0) }
+            var backupBusy by remember { mutableStateOf(false) }
+
+            val exportLauncher = rememberLauncherForActivityResult(
+                ActivityResultContracts.CreateDocument("application/json")
+            ) { uri ->
+                if (uri == null) return@rememberLauncherForActivityResult
+                backupBusy = true
+                backupScope.launch {
+                    runCatching {
+                        val json = vm.exportBackupJson()
+                        context.contentResolver.openOutputStream(uri)?.use { out ->
+                            out.write(json.toByteArray(Charsets.UTF_8))
+                        } ?: error("Could not open file for writing.")
+                    }.onSuccess {
+                        vm.showMessage("Backup exported (API key excluded).")
+                    }.onFailure { err ->
+                        vm.showMessage("Export failed: ${err.message ?: "unknown error"}")
+                    }
+                    backupBusy = false
+                }
+            }
+
+            val importLauncher = rememberLauncherForActivityResult(
+                ActivityResultContracts.OpenDocument()
+            ) { uri ->
+                if (uri == null) return@rememberLauncherForActivityResult
+                backupBusy = true
+                backupScope.launch {
+                    runCatching {
+                        val raw = context.contentResolver.openInputStream(uri)?.use { input ->
+                            input.bufferedReader(Charsets.UTF_8).readText()
+                        } ?: error("Could not open file for reading.")
+                        val validated = com.future.life.data.backup.BackupCodec.decodeAndValidate(raw)
+                            .getOrThrow()
+                        val totalRows = validated.tables.values.sumOf { it.size }
+                        raw to totalRows
+                    }.onSuccess { (raw, totalRows) ->
+                        pendingImportRaw = raw
+                        pendingImportRows = totalRows
+                    }.onFailure { err ->
+                        vm.showMessage("Invalid backup: ${err.message ?: "unrecognized format"}")
+                    }
+                    backupBusy = false
+                }
+            }
+
+            if (pendingImportRaw != null) {
+                AlertDialog(
+                    onDismissRequest = { pendingImportRaw = null },
+                    title = { Text("Replace current data?") },
+                    text = {
+                        Text(
+                            "This backup contains $pendingImportRows records. Importing will replace your current tasks, habits, events, goals, notes, routines, trackers, focus history, and preferences. Your Gemini API key will be kept."
+                        )
+                    },
+                    confirmButton = {
+                        TextButton(
+                            onClick = {
+                                val raw = pendingImportRaw ?: return@TextButton
+                                pendingImportRaw = null
+                                backupBusy = true
+                                backupScope.launch {
+                                    vm.importBackupJson(raw)
+                                        .onSuccess { summary ->
+                                            vm.showMessage("Imported ${summary.totalRows} records.")
+                                        }
+                                        .onFailure { err ->
+                                            vm.showMessage("Import failed: ${err.message ?: "no changes made"}")
+                                        }
+                                    backupBusy = false
+                                }
+                            }
+                        ) { Text("Replace data") }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = { pendingImportRaw = null }) { Text("Cancel") }
+                    }
+                )
+            }
+
+            FutureCard {
+                Text("Backup & restore", style = MaterialTheme.typography.titleMedium)
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    "Export or import all Room data and preferences as a versioned JSON file. Your Gemini API key is never included.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(Modifier.height(10.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    SecondaryButton(
+                        text = if (backupBusy) "Working..." else "Export JSON",
+                        onClick = {
+                            if (!backupBusy) {
+                                exportLauncher.launch("rivet-backup-v1.json")
+                            }
+                        }
+                    )
+                    SecondaryButton(
+                        text = "Import JSON",
+                        onClick = {
+                            if (!backupBusy) {
+                                importLauncher.launch(arrayOf("application/json", "text/*"))
+                            }
+                        }
+                    )
+                }
+            }
+        }
+
         item(key = "privacy") {
             FutureCard(containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f)) {
                 Row(verticalAlignment = Alignment.Top) {
@@ -535,7 +653,7 @@ fun SettingsScreen(vm: FutureViewModel, onBack: () -> Unit, onNavigate: (String)
                         Text("Private by design", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onPrimaryContainer)
                         Spacer(Modifier.height(3.dp))
                         Text(
-                            "Your data is stored on this phone in local storage, with no account, cloud sync, or analytics. If you add your own Gemini API key, Aliya chat sends your message and some app context (including task titles) to Google over the internet. Clearing app data or uninstalling removes your local data permanently unless you keep a backup.",
+                            "Your data is stored on this phone in local storage, with no account, cloud sync, or analytics. You can export and import a local JSON backup above (the Gemini API key is excluded). If you add your own Gemini API key, Aliya chat sends your message and some app context (including task titles) to Google over the internet.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onPrimaryContainer
                         )
