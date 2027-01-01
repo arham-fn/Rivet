@@ -69,7 +69,7 @@ Keep replies concise and sharp.
             return@withContext AliyaResult.Failure("No API key configured. Add your Gemini API key in Settings → Aliya AI.")
         }
         val cleanModel = model.trim().ifEmpty { DEFAULT_MODEL }
-        val endpoint = "https://generativelanguage.googleapis.com/v1beta/models/$cleanModel:generateContent?key=$cleanKey"
+        val endpoint = "https://generativelanguage.googleapis.com/v1beta/models/$cleanModel:generateContent"
 
         try {
             val conn = (URL(endpoint).openConnection() as HttpURLConnection).apply {
@@ -78,6 +78,7 @@ Keep replies concise and sharp.
                 readTimeout = 25_000
                 doOutput = true
                 setRequestProperty("Content-Type", "application/json; charset=UTF-8")
+                setRequestProperty("x-goog-api-key", cleanKey)
             }
 
             val contents = JSONArray()
